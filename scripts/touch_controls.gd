@@ -290,6 +290,14 @@ func _apply_stick_offset(offset: Vector2) -> void:
 	move_vector_changed.emit(_move_vec)
 
 
+func reset_inputs() -> void:
+	_stick_touch_idx = -1
+	_look_touch_idx = -1
+	_gui_stick_dragging = false
+	_gui_look_dragging = false
+	_reset_stick()
+
+
 func _reset_stick() -> void:
 	if stick_base and stick_knob:
 		stick_knob.position = (stick_base.size - stick_knob.size) * 0.5

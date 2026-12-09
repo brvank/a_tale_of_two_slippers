@@ -5,6 +5,8 @@ extends Node
 signal mute_changed(is_muted: bool)
 
 var is_muted: bool = false
+var _ad_paused: bool = false
+var _focus_paused: bool = false
 
 var _music_player: AudioStreamPlayer
 var _music_playback: AudioStreamGeneratorPlayback
@@ -71,12 +73,44 @@ func toggle_mute() -> void:
 	mute_changed.emit(is_muted)
 
 
+func set_ad_paused(paused: bool) -> void:
+	if _ad_paused == paused:
+		return
+	_ad_paused = paused
+	_sync_pause_state()
+
+
+func _notification(what: int) -> void:
+	if not (OS.has_feature("android") or OS.has_feature("ios")):
+		return
+	match what:
+		MainLoop.NOTIFICATION_APPLICATION_PAUSED, MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_focus_paused = true
+			_sync_pause_state()
+		MainLoop.NOTIFICATION_APPLICATION_RESUMED, MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN:
+			_focus_paused = false
+			_sync_pause_state()
+
+
+func _sync_pause_state() -> void:
+	var should_pause := _ad_paused or _focus_paused
+	var master_idx := AudioServer.get_bus_index("Master")
+	if master_idx >= 0:
+		AudioServer.set_bus_mute(master_idx, should_pause)
+	if _music_player:
+		_music_player.stream_paused = should_pause
+	if _ambience_player:
+		_ambience_player.stream_paused = should_pause
+
+
 func set_narration_ducking(active: bool) -> void:
 	if _music_player:
 		_music_player.volume_db = -25.0 if active else -17.0
 
 
 func _process(delta: float) -> void:
+	if _ad_paused or _focus_paused:
+		return
 	if is_muted:
 		_drain_silence(_music_playback)
 		_drain_silence(_ambience_playback)

@@ -118,6 +118,40 @@ theme_override_font_sizes/font_size = 16
 button_pressed = true
 text = "Show story cutscene on every game launch"
 
+[node name="LivesRow" type="HBoxContainer" parent="SafeMargin/Scroll/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LivesLabel" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox/LivesRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "♥ ♥ ♥  3/3 Lives"
+
+[node name="LivesTimerLabel" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox/LivesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.76, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "5m timer starts when a life is used"
+horizontal_alignment = 1
+
+[node name="WatchAdBtn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/LivesRow"]
+custom_minimum_size = Vector2(236, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Watch Ad (+3 Lives)"
+
+[node name="ResumeBtn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox"]
+visible = false
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "▶  Resume Game"
+
 [node name="HSeparator" type="HSeparator" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 
@@ -235,6 +269,80 @@ theme_override_colors/font_color = Color(0.68, 0.96, 0.76, 1)
 theme_override_font_sizes/font_size = 15
 text = "Best Endless: 0 Cases | Score: 0"
 horizontal_alignment = 1
+
+[node name="NoLivesModal" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="NoLivesModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 0.78)
+
+[node name="Center" type="CenterContainer" parent="NoLivesModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="NoLivesModal/Center"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="NoLivesModal/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="NoLivesModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.52, 0.56, 1)
+theme_override_font_sizes/font_size = 30
+text = "Out of Lives!"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="NoLivesModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Each game start uses 1 life.\nNext life revives in 05:00."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StatusLabel" type="Label" parent="NoLivesModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "Watch a rewarded ad to get +3 Lives right away!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ButtonsRow" type="HBoxContainer" parent="NoLivesModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="WatchAdBtn" type="Button" parent="NoLivesModal/Center/Panel/VBox/ButtonsRow"]
+custom_minimum_size = Vector2(260, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Watch Ad (+3 Lives)"
+
+[node name="CloseBtn" type="Button" parent="NoLivesModal/Center/Panel/VBox/ButtonsRow"]
+custom_minimum_size = Vector2(140, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Close"
 
 [node name="HelpDialog" parent="." instance=ExtResource("2_help")]
 visible = false

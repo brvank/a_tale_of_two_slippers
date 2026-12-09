@@ -14,11 +14,16 @@ signal level_lost(summary: Dictionary)
 signal car_flagged(car: Node3D, is_correct: bool)
 signal story_launch_setting_changed(enabled: bool)
 signal touch_controls_changed(enabled: bool)
+signal lives_changed(current_lives: int, max_lives: int)
+signal life_timer_updated(seconds_remaining: float)
+signal session_resumed
 
 enum GameMode { SHIFT, ENDLESS }
 enum Difficulty { COZY, DETECTIVE, RUSH_HOUR }
 
 const SAVE_PATH := "user://save_data.cfg"
+const MAX_LIVES := 3
+const LIFE_REGEN_SECONDS := 300.0
 
 const LEVELS: Array[Dictionary] = [
 	{
@@ -47,6 +52,8 @@ var strikes: int = 0
 var max_strikes: int = 3
 var is_level_resolved: bool = false
 var is_in_gameplay: bool = false
+var lives: int = MAX_LIVES
+var max_lives: int = MAX_LIVES
 
 # Shift & Endless progression
 var current_round: int = 1
@@ -76,9 +83,18 @@ var _swap_timer: float = 16.0
 var _all_cars: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 var _save_cfg := ConfigFile.new()
+var _next_life_timestamp: float = 0.0
+var _life_sync_accum: float = 0.0
+var _last_emitted_life_sec: int = -1
+var _suspended_scene: Node = null
+
+
+func _exit_tree() -> void:
+	_discard_suspended_game()
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
 	_load_save()
 	_adapt_window_to_screen()
@@ -97,6 +113,13 @@ func _adapt_window_to_screen() -> void:
 
 
 func _process(delta: float) -> void:
+	if lives < MAX_LIVES:
+		_life_sync_accum += delta
+		if _life_sync_accum >= 0.25:
+			_life_sync_accum = 0.0
+			_sync_lives_regen()
+			_emit_life_timer()
+
 	if not is_in_gameplay or is_level_resolved:
 		return
 
@@ -177,33 +200,190 @@ func has_next_level() -> bool:
 	return game_mode == GameMode.SHIFT and current_level_index + 1 < LEVELS.size()
 
 
-func start_session(level_idx: int, mode: int, diff: int) -> void:
+func start_session(level_idx: int, mode: int, diff: int) -> bool:
+	if not consume_life():
+		return false
+	_discard_suspended_game()
 	current_level_index = clampi(level_idx, 0, LEVELS.size() - 1)
 	game_mode = mode
 	difficulty = diff
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	return true
+
+
+func has_suspended_game() -> bool:
+	return _suspended_scene != null and is_instance_valid(_suspended_scene)
+
+
+func get_suspended_summary() -> String:
+	if not has_suspended_game():
+		return ""
+	var lvl_name := get_current_level_name()
+	if game_mode == GameMode.ENDLESS:
+		return "%s • Endless (%ds left, Score %d)" % [lvl_name, int(ceil(endless_time_left)), score]
+	return "%s • Shift %d/%d (Score %d)" % [lvl_name, current_round, total_rounds, score]
+
+
+func suspend_to_menu() -> void:
+	if not is_in_gameplay or is_level_resolved:
+		return_to_menu()
+		return
+	var tree := get_tree()
+	var scene := tree.current_scene
+	if scene != null and is_instance_valid(scene) and scene.get_parent() != null:
+		_discard_suspended_game()
+		scene.get_parent().remove_child(scene)
+		tree.current_scene = null
+		_suspended_scene = scene
+	is_in_gameplay = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	tree.change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+
+func resume_suspended_game() -> bool:
+	if not has_suspended_game():
+		return false
+	var tree := get_tree()
+	var root := tree.root
+	var old_scene := tree.current_scene
+	if old_scene != null and is_instance_valid(old_scene):
+		if old_scene.get_parent() != null:
+			old_scene.get_parent().remove_child(old_scene)
+		old_scene.queue_free()
+	var scene := _suspended_scene
+	_suspended_scene = null
+	root.add_child(scene)
+	tree.current_scene = scene
+	is_in_gameplay = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if touch_controls_enabled else Input.MOUSE_MODE_CAPTURED
+	session_resumed.emit()
+	return true
+
+
+func _discard_suspended_game() -> void:
+	if _suspended_scene != null and is_instance_valid(_suspended_scene):
+		_suspended_scene.queue_free()
+	_suspended_scene = null
 
 
 func return_to_menu() -> void:
+	_discard_suspended_game()
 	is_in_gameplay = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
-func advance_to_next_level() -> void:
+func advance_to_next_level() -> bool:
+	if not consume_life():
+		return false
 	if has_next_level():
 		current_level_index += 1
 	else:
 		current_level_index = 0
-	reset_level()
+	_perform_level_reload()
+	return true
 
 
-func reset_level() -> void:
+func reset_level() -> bool:
+	if not consume_life():
+		return false
+	_perform_level_reload()
+	return true
+
+
+func _perform_level_reload() -> void:
 	strikes = 0
 	shake_timer = 0.0
 	is_level_resolved = false
 	target_car = null
 	get_tree().reload_current_scene()
+
+
+func can_start_game() -> bool:
+	_sync_lives_regen()
+	return lives > 0
+
+
+func consume_life() -> bool:
+	_sync_lives_regen()
+	if lives <= 0:
+		return false
+	var was_full := lives >= MAX_LIVES
+	lives -= 1
+	var now := Time.get_unix_time_from_system()
+	if was_full or _next_life_timestamp <= 0.0:
+		_next_life_timestamp = now + LIFE_REGEN_SECONDS
+	_save_lives_state()
+	lives_changed.emit(lives, MAX_LIVES)
+	_emit_life_timer(true)
+	return true
+
+
+func grant_lives(amount: int) -> void:
+	if amount <= 0:
+		return
+	_sync_lives_regen()
+	lives = mini(MAX_LIVES, lives + amount)
+	if lives >= MAX_LIVES:
+		_next_life_timestamp = 0.0
+	_save_lives_state()
+	lives_changed.emit(lives, MAX_LIVES)
+	_emit_life_timer(true)
+
+
+func get_next_life_remaining_seconds() -> float:
+	_sync_lives_regen()
+	if lives >= MAX_LIVES or _next_life_timestamp <= 0.0:
+		return 0.0
+	return maxf(0.0, _next_life_timestamp - Time.get_unix_time_from_system())
+
+
+func format_life_timer(seconds_left: float) -> String:
+	var total_sec := maxi(0, int(ceil(seconds_left)))
+	var mins := int(total_sec / 60.0)
+	var secs := total_sec % 60
+	return "%02d:%02d" % [mins, secs]
+
+
+func _sync_lives_regen() -> void:
+	if lives >= MAX_LIVES:
+		if _next_life_timestamp != 0.0:
+			_next_life_timestamp = 0.0
+			_save_lives_state()
+		return
+	var now := Time.get_unix_time_from_system()
+	if _next_life_timestamp <= 0.0 or _next_life_timestamp > now + LIFE_REGEN_SECONDS + 2.0:
+		_next_life_timestamp = now + LIFE_REGEN_SECONDS
+		_save_lives_state()
+		return
+	var changed := false
+	while lives < MAX_LIVES and now >= _next_life_timestamp:
+		lives += 1
+		changed = true
+		if lives < MAX_LIVES:
+			_next_life_timestamp += LIFE_REGEN_SECONDS
+		else:
+			_next_life_timestamp = 0.0
+	if changed:
+		_save_lives_state()
+		lives_changed.emit(lives, MAX_LIVES)
+		_emit_life_timer(true)
+
+
+func _emit_life_timer(force: bool = false) -> void:
+	var rem := 0.0
+	if lives < MAX_LIVES and _next_life_timestamp > 0.0:
+		rem = maxf(0.0, _next_life_timestamp - Time.get_unix_time_from_system())
+	var sec_int := int(ceil(rem))
+	if force or sec_int != _last_emitted_life_sec:
+		_last_emitted_life_sec = sec_int
+		life_timer_updated.emit(rem)
+
+
+func _save_lives_state() -> void:
+	_save_cfg.set_value("lives", "count", lives)
+	_save_cfg.set_value("lives", "next_life_timestamp", _next_life_timestamp)
+	_save_cfg.save(SAVE_PATH)
 
 
 func register_cars_and_start(cars: Array) -> void:
@@ -480,6 +660,10 @@ func _load_save() -> void:
 	has_seen_story = bool(_save_cfg.get_value("settings", "has_seen_story", false))
 	var default_touch := is_mobile_platform()
 	touch_controls_enabled = bool(_save_cfg.get_value("settings", "touch_controls_enabled", default_touch))
+	lives = clampi(int(_save_cfg.get_value("lives", "count", MAX_LIVES)), 0, MAX_LIVES)
+	_next_life_timestamp = float(_save_cfg.get_value("lives", "next_life_timestamp", 0.0))
+	_sync_lives_regen()
+	_emit_life_timer(true)
 
 
 func _save_best_record(won: bool, stars: int) -> void:

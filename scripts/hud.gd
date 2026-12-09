@@ -24,6 +24,8 @@ extends CanvasLayer
 @onready var result_title: Label = $ResultPanel/VBox/ResultTitle
 @onready var result_stars: Label = $ResultPanel/VBox/ResultStars
 @onready var result_subtitle: Label = $ResultPanel/VBox/ResultSubtitle
+@onready var lives_info_label: Label = $ResultPanel/VBox/LivesInfoLabel
+@onready var watch_ad_button: Button = $ResultPanel/VBox/WatchAdButton
 @onready var next_level_button: Button = $ResultPanel/VBox/NextLevelButton
 @onready var restart_button: Button = $ResultPanel/VBox/RestartButton
 @onready var menu_button: Button = $ResultPanel/VBox/MenuButton
@@ -56,11 +58,18 @@ func _ready() -> void:
 	GameManager.level_won.connect(_on_level_won)
 	GameManager.level_lost.connect(_on_level_lost)
 	GameManager.touch_controls_changed.connect(_on_touch_controls_changed)
+	GameManager.lives_changed.connect(_on_lives_changed)
+	GameManager.life_timer_updated.connect(_on_life_timer_updated)
+	GameManager.session_resumed.connect(_on_session_resumed)
+	AdManager.ad_state_changed.connect(_refresh_result_lives_ui)
+	AdManager.reward_granted.connect(_on_ad_reward_granted)
+	AdManager.ad_failed.connect(_on_ad_failed)
 	MusicPlayer.mute_changed.connect(_on_mute_changed)
 
 	help_btn.pressed.connect(_on_help_pressed)
 	hud_sound_btn.pressed.connect(func() -> void: MusicPlayer.toggle_mute())
 	hud_menu_btn.pressed.connect(_on_menu_pressed)
+	watch_ad_button.pressed.connect(_on_watch_ad_pressed)
 	next_level_button.pressed.connect(_on_next_level_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
@@ -116,6 +125,7 @@ func _apply_hud_theme() -> void:
 
 	UIStyler.style_button(help_btn, Color(0.16, 0.58, 0.86), Color(1.0, 0.90, 0.42), 20, 2)
 	UIStyler.style_button(hud_menu_btn, Color(0.68, 0.28, 0.36), Color(1.0, 0.82, 0.86), 12, 2)
+	UIStyler.style_button(watch_ad_button, Color(0.18, 0.74, 0.42), Color(1.0, 0.92, 0.42), 14, 3)
 	UIStyler.style_button(next_level_button, Color(0.18, 0.74, 0.46), Color(0.85, 1.0, 0.9), 14, 2)
 	UIStyler.style_button(restart_button, Color(0.2, 0.56, 0.88), Color(0.82, 0.94, 1.0), 14, 2)
 	UIStyler.style_button(menu_button, Color(0.86, 0.36, 0.42), Color(1.0, 0.84, 0.86), 14, 2)
@@ -377,6 +387,7 @@ func _on_level_won(summary: Dictionary) -> void:
 
 	next_level_button.text = "Next Neighborhood" if GameManager.has_next_level() else "Play From Level 1"
 	next_level_button.visible = true
+	_refresh_result_lives_ui()
 	result_panel.visible = true
 
 
@@ -397,19 +408,80 @@ func _on_level_lost(summary: Dictionary) -> void:
 			int(summary["score"])
 		]
 	next_level_button.visible = false
+	_refresh_result_lives_ui()
 	result_panel.visible = true
 
 
 func _on_next_level_pressed() -> void:
+	if not GameManager.can_start_game():
+		_refresh_result_lives_ui()
+		show_toast("Out of lives! Watch an ad (+3) or wait for timer.", Color(1.0, 0.55, 0.42))
+		return
 	get_tree().paused = false
 	GameManager.advance_to_next_level()
 
 
 func _on_restart_pressed() -> void:
+	if not GameManager.can_start_game():
+		_refresh_result_lives_ui()
+		show_toast("Out of lives! Watch an ad (+3) or wait for timer.", Color(1.0, 0.55, 0.42))
+		return
 	get_tree().paused = false
 	GameManager.reset_level()
 
 
+func _on_watch_ad_pressed() -> void:
+	AdManager.show_rewarded_ad()
+	_refresh_result_lives_ui()
+
+
+func _on_lives_changed(_current: int, _max_lives: int) -> void:
+	_refresh_result_lives_ui()
+
+
+func _on_life_timer_updated(_seconds_remaining: float) -> void:
+	if result_panel and result_panel.visible:
+		_refresh_result_lives_ui()
+
+
+func _on_ad_reward_granted(amount: int, item_name: String) -> void:
+	_refresh_result_lives_ui()
+	show_toast("+%d %s restored!" % [amount, item_name], Color(0.42, 1.0, 0.62))
+
+
+func _on_ad_failed(reason: String) -> void:
+	_refresh_result_lives_ui()
+	show_toast(reason, Color(1.0, 0.55, 0.42))
+
+
+func _refresh_result_lives_ui() -> void:
+	var cur := GameManager.lives
+	var max_l := GameManager.max_lives
+	var hearts: PackedStringArray = []
+	for i in max_l:
+		hearts.append("♥" if i < cur else "♡")
+	if lives_info_label:
+		if cur >= max_l:
+			lives_info_label.text = "Lives: %s (%d/%d)" % [" ".join(hearts), cur, max_l]
+		else:
+			var timer_str := GameManager.format_life_timer(GameManager.get_next_life_remaining_seconds())
+			lives_info_label.text = "Lives: %s (%d/%d)  •  Next life in %s" % [" ".join(hearts), cur, max_l, timer_str]
+	if watch_ad_button:
+		watch_ad_button.visible = cur < max_l
+		watch_ad_button.disabled = (not AdManager.is_sdk_supported()) or AdManager.is_showing
+		watch_ad_button.text = "Watching Ad..." if AdManager.is_showing else "Watch Ad (+3 Lives)"
+
+
+func _on_session_resumed() -> void:
+	_on_mute_changed(MusicPlayer.is_muted)
+	_refresh_touch_layout()
+	if touch_controls and touch_controls.has_method("reset_inputs"):
+		touch_controls.call("reset_inputs")
+
+
 func _on_menu_pressed() -> void:
 	get_tree().paused = false
-	GameManager.return_to_menu()
+	if GameManager.is_in_gameplay and not GameManager.is_level_resolved:
+		GameManager.suspend_to_menu()
+	else:
+		GameManager.return_to_menu()

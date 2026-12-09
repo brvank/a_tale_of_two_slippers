@@ -23,6 +23,7 @@ general/text_to_speech=true
 
 GameManager="*res://autoload/game_manager.gd"
 MusicPlayer="*res://autoload/music_player.gd"
+AdManager="*res://autoload/ad_manager.gd"
 
 [display]
 
@@ -97,3 +98,8 @@ place_cone={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+
+[admob]
+
+general/android/enabled=true
+general/android/app_id="ca-app-pub-8757366923362108~8628351820"

@@ -212,4 +212,9 @@ func _populate_guide() -> void:
 		"  • [b]Traffic Cone:[/b] [i]Q[/i] (Desktop) / [i]CONE Button[/i] (Android) — places a cone ahead to stop a lane for 10 seconds so you can separate suspect cars (tap again to pick up early).",
 		"  • [b]Flag Car / Crosswalk:[/b] [i]E[/i] (Desktop) / [i]FLAG / PRESS Button[/i] (Android) — flags the aimed car (wrong car = 1 strike!) or presses a crosswalk button to turn a traffic light red.",
 		"  • [b]Help (?), Audio & Menu:[/b] Open this guide anytime, mute/unmute sound & narration, or return to the Main Menu.",
+		"",
+		"[color=#FF8FA3][b]5. LIVES & REWARDED ADS[/b][/color]",
+		"  • You start with [b]3 Lives[/b]. Starting a Shift or Endless game consumes [b]1 Life[/b].",
+		"  • Whenever you are below 3 Lives, a [b]5-minute cooldown timer[/b] automatically runs to revive +1 Life (and saves even if you close the game).",
+		"  • Need lives right away? Tap [b]Watch Ad (+3 Lives)[/b] on the Main Menu or Results screen to watch a short rewarded ad and restore 3 Lives!",
 	])
