@@ -8,12 +8,16 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-8757366923362108~8628351820"
+
 [application]
 
 config/name="A tale of two slippers"
 run/main_scene="res://scenes/ui/intro_cutscene.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/branding/app_icon.png"
 
 [audio]
 
@@ -98,8 +102,4 @@ place_cone={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
-
-[admob]
-
-general/android/enabled=true
-general/android/app_id="ca-app-pub-8757366923362108~8628351820"
+anti_aliasing/quality/msaa_3d=1

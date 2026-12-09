@@ -8,8 +8,8 @@ radius = 0.35
 height = 1.75
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cardboard"]
-albedo_color = Color(0.72, 0.56, 0.38, 1)
-roughness = 0.92
+albedo_color = Color(0.76, 0.6, 0.41, 1)
+roughness = 0.88
 
 [sub_resource type="BoxMesh" id="BoxMesh_box_bottom"]
 material = SubResource("StandardMaterial3D_cardboard")
@@ -44,11 +44,11 @@ material = SubResource("StandardMaterial3D_sole")
 size = Vector3(0.068, 0.016, 0.16)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_upper"]
-albedo_color = Color(0.22, 0.66, 0.72, 1)
-roughness = 0.75
+albedo_color = Color(0.2, 0.7, 0.76, 1)
+roughness = 0.68
 emission_enabled = true
-emission = Color(0.16, 0.58, 0.68, 1)
-emission_energy_multiplier = 0.35
+emission = Color(0.18, 0.66, 0.78, 1)
+emission_energy_multiplier = 0.42
 
 [sub_resource type="BoxMesh" id="BoxMesh_upper"]
 material = SubResource("StandardMaterial3D_upper")
@@ -74,6 +74,19 @@ radius = 0.006
 height = 0.012
 radial_segments = 6
 rings = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_quantum_spark"]
+albedo_color = Color(0.55, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.45, 0.94, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_quantum_spark"]
+material = SubResource("StandardMaterial3D_quantum_spark")
+radius = 0.0045
+height = 0.009
+radial_segments = 6
+rings = 4
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -180,3 +193,17 @@ spread = 65.0
 gravity = Vector3(0, -1.8, 0)
 initial_velocity_min = 0.18
 initial_velocity_max = 0.34
+
+[node name="QuantumSparkles" type="CPUParticles3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+amount = 8
+lifetime = 1.15
+randomness = 0.35
+emission_shape = 3
+emission_box_extents = Vector3(0.055, 0.015, 0.075)
+mesh = SubResource("SphereMesh_quantum_spark")
+direction = Vector3(0, 1, 0)
+spread = 28.0
+gravity = Vector3(0, 0.02, 0)
+initial_velocity_min = 0.035
+initial_velocity_max = 0.075

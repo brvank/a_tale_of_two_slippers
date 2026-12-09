@@ -138,9 +138,9 @@ func _build_trees() -> void:
 	var crown_mesh := SphereMesh.new()
 	crown_mesh.radius = 1.35
 	crown_mesh.height = 2.35
-	crown_mesh.radial_segments = 9
-	crown_mesh.rings = 5
-	crown_mesh.material = _make_mat(Color.WHITE, 0.85, true)
+	crown_mesh.radial_segments = 12
+	crown_mesh.rings = 7
+	crown_mesh.material = _make_mat(Color.WHITE, 0.82, true)
 	_create_multimesh("TreeCrowns", crown_mesh, crown_xforms, crown_colors, true)
 
 
@@ -224,7 +224,11 @@ func _build_road_dashes() -> void:
 		return
 	var dash_mesh := BoxMesh.new()
 	dash_mesh.size = Vector3(1.6, 0.02, 0.18)
-	dash_mesh.material = _make_mat(Color(0.95, 0.86, 0.35), 0.8, false)
+	var dash_mat := _make_mat(Color(0.98, 0.89, 0.38), 0.72, false)
+	dash_mat.emission_enabled = true
+	dash_mat.emission = Color(0.98, 0.88, 0.35)
+	dash_mat.emission_energy_multiplier = 0.08
+	dash_mesh.material = dash_mat
 	_create_multimesh("RoadDashes", dash_mesh, road_dash_transforms, PackedColorArray(), false)
 
 
@@ -291,10 +295,10 @@ func _build_houses() -> void:
 
 	var win_mesh := BoxMesh.new()
 	win_mesh.size = Vector3(1.1, 1.0, 0.1)
-	var win_mat := _make_mat(Color(0.68, 0.86, 0.96), 0.2, false)
+	var win_mat := _make_mat(Color(0.72, 0.88, 0.98), 0.18, false)
 	win_mat.emission_enabled = true
-	win_mat.emission = Color(0.95, 0.9, 0.65)
-	win_mat.emission_energy_multiplier = 0.35
+	win_mat.emission = Color(0.98, 0.92, 0.68)
+	win_mat.emission_energy_multiplier = 0.42
 	win_mesh.material = win_mat
 	_create_multimesh("HouseWindows", win_mesh, window_xforms, PackedColorArray(), false)
 

@@ -22,12 +22,19 @@ sky_material = SubResource("ProceduralSkyMaterial_sunny")
 background_mode = 2
 sky = SubResource("Sky_sunny")
 ambient_light_source = 3
-ambient_light_color = Color(0.86, 0.9, 0.96, 1)
-ambient_light_energy = 0.58
+ambient_light_color = Color(0.88, 0.93, 0.99, 1)
+ambient_light_sky_contribution = 0.78
+ambient_light_energy = 0.68
 tonemap_mode = 2
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.42
+glow_bloom = 0.08
+glow_hdr_threshold = 1.05
+glow_hdr_scale = 1.5
 fog_enabled = true
-fog_light_color = Color(0.76, 0.87, 0.96, 1)
-fog_density = 0.0025
+fog_light_color = Color(0.78, 0.89, 0.98, 1)
+fog_density = 0.0014
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
 albedo_color = Color(0.38, 0.65, 0.34, 1)
@@ -192,8 +199,11 @@ environment = SubResource("Environment_sunny")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 18, 32, 20)
 light_color = Color(1, 0.97, 0.9, 1)
-light_energy = 1.25
+light_energy = 1.32
 shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 1.4
+directional_shadow_blend_splits = true
 directional_shadow_max_distance = 90.0
 
 [node name="Ground" type="StaticBody3D" parent="."]

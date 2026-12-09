@@ -522,7 +522,10 @@ func _apply_car_color() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = car_color
 	mat.metallic = 0.22
-	mat.roughness = 0.34
+	mat.roughness = 0.30
+	mat.clearcoat_enabled = true
+	mat.clearcoat = 0.45
+	mat.clearcoat_roughness = 0.18
 	if chassis_mesh:
 		chassis_mesh.set_surface_override_material(0, mat)
 	if cabin_mesh:
@@ -536,7 +539,10 @@ func _apply_car_color() -> void:
 		var van_mat := StandardMaterial3D.new()
 		van_mat.albedo_color = car_color.lightened(0.08)
 		van_mat.metallic = 0.18
-		van_mat.roughness = 0.40
+		van_mat.roughness = 0.36
+		van_mat.clearcoat_enabled = true
+		van_mat.clearcoat = 0.35
+		van_mat.clearcoat_roughness = 0.22
 		van_body_mesh.set_surface_override_material(0, van_mat)
 		van_body_mesh.visible = body_style == 2
 
