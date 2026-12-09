@@ -60,6 +60,12 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 34
 text = "A Tale of Two Slippers"
 
+[node name="StoryButton" type="Button" parent="Center/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Story"
+
 [node name="SoundButton" type="Button" parent="Center/Panel/VBox/HeaderRow"]
 custom_minimum_size = Vector2(126, 38)
 layout_mode = 2
@@ -73,6 +79,18 @@ theme_override_font_sizes/font_size = 15
 text = "Watch your magical left slipper wiggle, tilt, and bounce to find its missing twin!"
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="StoryRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="StoryLaunchCheck" type="CheckBox" parent="Center/Panel/VBox/StoryRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 14
+button_pressed = true
+text = "Show story cutscene on every game launch"
 
 [node name="HSeparator" type="HSeparator" parent="Center/Panel/VBox"]
 layout_mode = 2

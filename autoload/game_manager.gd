@@ -12,6 +12,7 @@ signal round_solved(round_num: int, points_earned: int)
 signal level_won(summary: Dictionary)
 signal level_lost(summary: Dictionary)
 signal car_flagged(car: Node3D, is_correct: bool)
+signal story_launch_setting_changed(enabled: bool)
 
 enum GameMode { SHIFT, ENDLESS }
 enum Difficulty { COZY, DETECTIVE, RUSH_HOUR }
@@ -61,6 +62,12 @@ var shake_timer: float = 0.0
 var shake_charges: int = 2
 var max_shake_charges: int = 2
 var shakes_used_this_shift: int = 0
+
+# Story cutscene state & settings
+var show_story_on_launch: bool = true
+var has_seen_story: bool = false
+var story_revisit_requested: bool = false
+var _startup_story_checked: bool = false
 
 # Slipper Swap twist state
 var _swap_timer: float = 16.0
@@ -409,8 +416,42 @@ func get_best_endless(diff: int) -> Dictionary:
 	}
 
 
+func should_play_cutscene() -> bool:
+	if story_revisit_requested:
+		return true
+	if _startup_story_checked:
+		return false
+	return (not has_seen_story) or show_story_on_launch
+
+
+func open_story_cutscene() -> void:
+	story_revisit_requested = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/ui/intro_cutscene.tscn")
+
+
+func finish_story_cutscene() -> void:
+	_startup_story_checked = true
+	story_revisit_requested = false
+	if not has_seen_story:
+		has_seen_story = true
+		_save_cfg.set_value("settings", "has_seen_story", true)
+		_save_cfg.save(SAVE_PATH)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+
+func set_show_story_on_launch(enabled: bool) -> void:
+	show_story_on_launch = enabled
+	_save_cfg.set_value("settings", "show_story_on_launch", enabled)
+	_save_cfg.save(SAVE_PATH)
+	story_launch_setting_changed.emit(enabled)
+
+
 func _load_save() -> void:
 	_save_cfg.load(SAVE_PATH)
+	show_story_on_launch = bool(_save_cfg.get_value("settings", "show_story_on_launch", true))
+	has_seen_story = bool(_save_cfg.get_value("settings", "has_seen_story", false))
 
 
 func _save_best_record(won: bool, stars: int) -> void:

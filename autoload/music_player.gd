@@ -70,6 +70,11 @@ func toggle_mute() -> void:
 	mute_changed.emit(is_muted)
 
 
+func set_narration_ducking(active: bool) -> void:
+	if _music_player:
+		_music_player.volume_db = -25.0 if active else -17.0
+
+
 func _process(delta: float) -> void:
 	if is_muted:
 		_drain_silence(_music_playback)

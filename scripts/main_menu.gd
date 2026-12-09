@@ -14,6 +14,8 @@ extends Control
 @onready var endless_btn: Button = $Center/Panel/VBox/EndlessRow/EndlessBtn
 @onready var endless_map_opt: OptionButton = $Center/Panel/VBox/EndlessRow/MapSelect
 @onready var endless_best: Label = $Center/Panel/VBox/EndlessBestLabel
+@onready var story_btn: Button = $Center/Panel/VBox/HeaderRow/StoryButton
+@onready var story_launch_check: CheckBox = $Center/Panel/VBox/StoryRow/StoryLaunchCheck
 @onready var sound_btn: Button = $Center/Panel/VBox/HeaderRow/SoundButton
 
 var _selected_diff: int = GameManager.Difficulty.DETECTIVE
@@ -33,7 +35,13 @@ func _ready() -> void:
 	lvl2_btn.pressed.connect(func() -> void: GameManager.start_session(1, GameManager.GameMode.SHIFT, _selected_diff))
 	lvl3_btn.pressed.connect(func() -> void: GameManager.start_session(2, GameManager.GameMode.SHIFT, _selected_diff))
 	endless_btn.pressed.connect(_on_endless_pressed)
+	story_btn.pressed.connect(_on_story_pressed)
 	sound_btn.pressed.connect(_on_sound_pressed)
+	if story_launch_check:
+		story_launch_check.button_pressed = GameManager.show_story_on_launch
+		story_launch_check.toggled.connect(func(pressed: bool) -> void:
+			GameManager.set_show_story_on_launch(pressed)
+		)
 	MusicPlayer.mute_changed.connect(_on_mute_changed)
 
 	_on_mute_changed(MusicPlayer.is_muted)
@@ -50,6 +58,8 @@ func _apply_kid_friendly_theme() -> void:
 	UIStyler.style_button(lvl2_btn, Color(0.18, 0.64, 0.54), Color(0.75, 1.0, 0.88), 14, 2)
 	UIStyler.style_button(lvl3_btn, Color(0.36, 0.44, 0.86), Color(0.82, 0.86, 1.0), 14, 2)
 	UIStyler.style_button(endless_btn, Color(0.56, 0.3, 0.86), Color(0.95, 0.78, 1.0), 14, 2)
+	if story_btn:
+		UIStyler.style_button(story_btn, Color(0.86, 0.56, 0.16), Color(1.0, 0.92, 0.52), 12, 2)
 	if endless_map_opt:
 		UIStyler.style_button(endless_map_opt, Color(0.2, 0.32, 0.52), Color(0.72, 0.86, 1.0), 12, 2)
 
@@ -112,6 +122,10 @@ func _refresh_ui() -> void:
 		int(e_rec["cases"]),
 		int(e_rec["score"])
 	]
+
+
+func _on_story_pressed() -> void:
+	GameManager.open_story_cutscene()
 
 
 func _on_sound_pressed() -> void:

@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="A tale of two slippers"
-run/main_scene="res://scenes/ui/main_menu.tscn"
+run/main_scene="res://scenes/ui/intro_cutscene.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+
+[audio]
+
+general/text_to_speech=true
 
 [autoload]
 
