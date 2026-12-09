@@ -86,12 +86,17 @@ Can you reunite the two slippers before rush hour takes over?
 
 All required graphics have been generated and sized to Google Play Console specifications:
 
-| Asset Type | File | Dimensions | Format & Size | Play Console Spec |
+| Asset Type | Location / File | Dimensions | Format & Size | Play Console Spec |
 |---|---|---|---|---|
 | **App Icon** | `playstore/app_icon_512x512.png` | `512 × 512 px` | 32-bit PNG (443.5 KB) | 512 × 512 px, 32-bit PNG, max 1024 KB |
 | **Feature Graphic** | `playstore/feature_graphic_1024x500.png` | `1024 × 500 px` | PNG (1.16 MB) | 1024 × 500 px, JPEG or 24-bit PNG, max 15 MB |
-| **Phone Screenshot 1** | `playstore/screenshot_1_suburb.png` | `1920 × 1080 px` (16:9) | PNG (3.54 MB) | Min 2 screenshots, 16:9 landscape, max 8 MB |
-| **Phone Screenshot 2** | `playstore/screenshot_2_market.png` | `1920 × 1080 px` (16:9) | PNG (4.28 MB) | Min 2 screenshots, 16:9 landscape, max 8 MB |
-| **Phone Screenshot 3** | `playstore/screenshot_3_story.png` | `1920 × 1080 px` (16:9) | PNG (4.19 MB) | Min 2 screenshots, 16:9 landscape, max 8 MB |
+| **Phone Screenshots (5)** | `playstore/phone/*.png` | `1920 × 1080 px` (16:9) | PNG (2.22–2.92 MB each) | 2–8 screenshots, 16:9, each side 320–3,840 px, max 8 MB |
+| **7-Inch Tablet Screenshots (5)** | `playstore/tablet_7inch/*.png` | `1920 × 1080 px` (16:9) | PNG (2.22–2.92 MB each) | Up to 8 screenshots, 16:9, each side 320–3,840 px, max 8 MB |
+| **10-Inch Tablet Screenshots (5)** | `playstore/tablet_10inch/*.png` | `2560 × 1440 px` (16:9) | PNG (3.46–4.69 MB each) | Up to 8 screenshots, 16:9, each side 1,080–7,680 px, max 8 MB |
 
-> **Tip:** The 3 screenshots above are promotional 16:9 showcase images matching your game's scenes, HUD, and touch controls. You can upload them directly or supplement/replace them with raw screenshots captured on an Android device/emulator running the exported build.
+Each screenshot folder contains 5 scenes modeled closely after the actual Godot 4 low-poly 3D game visuals and HUD:
+1. `01_sunny_suburb_*` — Level 1: Sunny Suburb Loop (first-person cardboard box, glowing slipper, speed bump, cobblestone patch, mobile HUD)
+2. `02_cobblestone_market_*` — Level 2: Cobblestone Market (traffic cone stopping cars, crosswalk light, canal bridge, touch controls)
+3. `03_rush_hour_downtown_*` — Level 3: Rush Hour Downtown (sunset sky-overpass vantage, Inspect Box close-up, tunnel & traffic)
+4. `04_story_cutscene_*` — Opening Story Cutscene (quantum-entangled pair of slippers on tabletop rug)
+5. `05_main_menu_*` — Main Menu (difficulty presets, level stars, lives & rewarded ad button, Endless mode)
