@@ -79,6 +79,17 @@ var _save_cfg := ConfigFile.new()
 func _ready() -> void:
 	_rng.randomize()
 	_load_save()
+	_adapt_window_to_screen()
+
+
+func _adapt_window_to_screen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var usable := DisplayServer.screen_get_usable_rect()
+	if usable.size.x > 0 and usable.size.y > 0:
+		DisplayServer.window_set_min_size(Vector2i(800, 560))
+		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 
 
 func _process(delta: float) -> void:

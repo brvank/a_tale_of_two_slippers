@@ -2,21 +2,21 @@ extends Control
 ## Kid-friendly Main Menu with vibrant colors, high-contrast cards, difficulty presets,
 ## 3-level Shift Select, Endless Arcade launch, and music mute toggle.
 
-@onready var main_panel: PanelContainer = $Center/Panel
-@onready var cozy_btn: Button = $Center/Panel/VBox/DiffRow/CozyButton
-@onready var detective_btn: Button = $Center/Panel/VBox/DiffRow/DetectiveButton
-@onready var rush_btn: Button = $Center/Panel/VBox/DiffRow/RushButton
-@onready var diff_desc: Label = $Center/Panel/VBox/DiffDesc
+@onready var main_panel: PanelContainer = $SafeMargin/Scroll/Center/Panel
+@onready var cozy_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/CozyButton
+@onready var detective_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/DetectiveButton
+@onready var rush_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/RushButton
+@onready var diff_desc: Label = $SafeMargin/Scroll/Center/Panel/VBox/DiffDesc
 
-@onready var lvl1_btn: Button = $Center/Panel/VBox/LevelsBox/Level1Btn
-@onready var lvl2_btn: Button = $Center/Panel/VBox/LevelsBox/Level2Btn
-@onready var lvl3_btn: Button = $Center/Panel/VBox/LevelsBox/Level3Btn
-@onready var endless_btn: Button = $Center/Panel/VBox/EndlessRow/EndlessBtn
-@onready var endless_map_opt: OptionButton = $Center/Panel/VBox/EndlessRow/MapSelect
-@onready var endless_best: Label = $Center/Panel/VBox/EndlessBestLabel
-@onready var story_btn: Button = $Center/Panel/VBox/HeaderRow/StoryButton
-@onready var story_launch_check: CheckBox = $Center/Panel/VBox/StoryRow/StoryLaunchCheck
-@onready var sound_btn: Button = $Center/Panel/VBox/HeaderRow/SoundButton
+@onready var lvl1_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level1Btn
+@onready var lvl2_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level2Btn
+@onready var lvl3_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level3Btn
+@onready var endless_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/EndlessRow/EndlessBtn
+@onready var endless_map_opt: OptionButton = $SafeMargin/Scroll/Center/Panel/VBox/EndlessRow/MapSelect
+@onready var endless_best: Label = $SafeMargin/Scroll/Center/Panel/VBox/EndlessBestLabel
+@onready var story_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/StoryButton
+@onready var story_launch_check: CheckBox = $SafeMargin/Scroll/Center/Panel/VBox/StoryRow/StoryLaunchCheck
+@onready var sound_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/SoundButton
 
 var _selected_diff: int = GameManager.Difficulty.DETECTIVE
 
@@ -52,7 +52,7 @@ func _apply_kid_friendly_theme() -> void:
 	if main_panel:
 		main_panel.add_theme_stylebox_override(
 			"panel",
-			UIStyler.make_panel_style(Color(0.11, 0.17, 0.32, 0.96), Color(1.0, 0.84, 0.28, 1.0), 24, 4, 28, 22)
+			UIStyler.make_panel_style(Color(0.11, 0.17, 0.32, 0.96), Color(1.0, 0.84, 0.28, 1.0), 22, 4, 24, 16)
 		)
 	UIStyler.style_button(lvl1_btn, Color(0.16, 0.56, 0.82), Color(0.75, 0.94, 1.0), 14, 2)
 	UIStyler.style_button(lvl2_btn, Color(0.18, 0.64, 0.54), Color(0.75, 1.0, 0.88), 14, 2)
