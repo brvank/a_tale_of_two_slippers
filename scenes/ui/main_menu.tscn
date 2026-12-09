@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/help_dialog.tscn" id="2_help"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -78,6 +79,12 @@ custom_minimum_size = Vector2(104, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Story"
+
+[node name="HelpButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "?"
 
 [node name="SoundButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
 custom_minimum_size = Vector2(120, 36)
@@ -223,10 +230,5 @@ theme_override_font_sizes/font_size = 13
 text = "Best Endless: 0 Cases | Score: 0"
 horizontal_alignment = 1
 
-[node name="ControlsFooter" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
-theme_override_font_sizes/font_size = 12
-text = "Controls: WASD Move | Right-Click Inspect Box | SPACE Shake Box | Q Traffic Cone | E Flag Car / Crosswalk"
-horizontal_alignment = 1
-autowrap_mode = 2
+[node name="HelpDialog" parent="." instance=ExtResource("2_help")]
+visible = false

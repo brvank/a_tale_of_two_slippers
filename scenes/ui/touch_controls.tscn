@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_touch"]
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_touch")
+
+[node name="LeftZone" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -270.0
+offset_right = 310.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StickBase" type="Panel" parent="LeftZone"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -180.0
+offset_right = 180.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StickKnob" type="Panel" parent="LeftZone/StickBase"]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 45.0
+offset_right = 111.0
+offset_bottom = 111.0
+mouse_filter = 2
+
+[node name="MoveLabel" type="Label" parent="LeftZone/StickBase"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -45.0
+offset_top = 4.0
+offset_right = 45.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "MOVE"
+horizontal_alignment = 1
+
+[node name="ActionCluster" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -264.0
+offset_top = -212.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="TopRow" type="HBoxContainer" parent="ActionCluster"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="ConeBtn" type="Button" parent="ActionCluster/TopRow"]
+custom_minimum_size = Vector2(112, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "CONE"
+
+[node name="ShakeBtn" type="Button" parent="ActionCluster/TopRow"]
+custom_minimum_size = Vector2(116, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "SHAKE"
+
+[node name="BottomRow" type="HBoxContainer" parent="ActionCluster"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="InspectBtn" type="Button" parent="ActionCluster/BottomRow"]
+custom_minimum_size = Vector2(112, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "INSPECT"
+
+[node name="FlagBtn" type="Button" parent="ActionCluster/BottomRow"]
+custom_minimum_size = Vector2(116, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "FLAG"

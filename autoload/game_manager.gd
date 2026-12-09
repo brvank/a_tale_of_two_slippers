@@ -13,6 +13,7 @@ signal level_won(summary: Dictionary)
 signal level_lost(summary: Dictionary)
 signal car_flagged(car: Node3D, is_correct: bool)
 signal story_launch_setting_changed(enabled: bool)
+signal touch_controls_changed(enabled: bool)
 
 enum GameMode { SHIFT, ENDLESS }
 enum Difficulty { COZY, DETECTIVE, RUSH_HOUR }
@@ -68,6 +69,7 @@ var show_story_on_launch: bool = true
 var has_seen_story: bool = false
 var story_revisit_requested: bool = false
 var _startup_story_checked: bool = false
+var touch_controls_enabled: bool = false
 
 # Slipper Swap twist state
 var _swap_timer: float = 16.0
@@ -84,6 +86,8 @@ func _ready() -> void:
 
 func _adapt_window_to_screen() -> void:
 	if DisplayServer.get_name() == "headless":
+		return
+	if OS.has_feature("android") or OS.has_feature("ios"):
 		return
 	var usable := DisplayServer.screen_get_usable_rect()
 	if usable.size.x > 0 and usable.size.y > 0:
@@ -459,10 +463,23 @@ func set_show_story_on_launch(enabled: bool) -> void:
 	story_launch_setting_changed.emit(enabled)
 
 
+func set_touch_controls_enabled(enabled: bool) -> void:
+	touch_controls_enabled = enabled
+	_save_cfg.set_value("settings", "touch_controls_enabled", enabled)
+	_save_cfg.save(SAVE_PATH)
+	touch_controls_changed.emit(enabled)
+
+
+func is_mobile_platform() -> bool:
+	return OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
+
+
 func _load_save() -> void:
 	_save_cfg.load(SAVE_PATH)
 	show_story_on_launch = bool(_save_cfg.get_value("settings", "show_story_on_launch", true))
 	has_seen_story = bool(_save_cfg.get_value("settings", "has_seen_story", false))
+	var default_touch := is_mobile_platform()
+	touch_controls_enabled = bool(_save_cfg.get_value("settings", "touch_controls_enabled", default_touch))
 
 
 func _save_best_record(won: bool, stars: int) -> void:

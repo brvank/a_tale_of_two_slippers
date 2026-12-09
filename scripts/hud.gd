@@ -1,17 +1,21 @@
 extends CanvasLayer
 ## Kid-friendly high-contrast HUD displaying active level/difficulty, shift or endless round status,
-## Traffic Permit badges, Box Shake charges + range, Traffic Cone timer, and storybook result popup.
+## Traffic Permit badges, Box Shake charges, Traffic Cone timer, Help icon dialog,
+## Android multi-touch controls, and storybook result popup.
 
 @onready var top_left_card: PanelContainer = $MarginContainer/TopLeftCard
-@onready var top_right_card: PanelContainer = $MarginContainer/TopRightCard
 @onready var bottom_left_card: PanelContainer = $MarginContainer/BottomLeftCard
 @onready var level_label: Label = $MarginContainer/TopLeftCard/TopLeft/LevelLabel
 @onready var round_label: Label = $MarginContainer/TopLeftCard/TopLeft/RoundLabel
 @onready var strikes_label: Label = $MarginContainer/TopLeftCard/TopLeft/StrikesLabel
 @onready var strike_pips: HBoxContainer = $MarginContainer/TopLeftCard/TopLeft/StrikePips
+@onready var help_btn: Button = $MarginContainer/TopButtonsRow/HelpButton
+@onready var hud_sound_btn: Button = $MarginContainer/TopButtonsRow/SoundButton
+@onready var hud_menu_btn: Button = $MarginContainer/TopButtonsRow/HudMenuButton
 @onready var shake_bar: ProgressBar = $MarginContainer/BottomLeftCard/BottomLeft/ShakeBar
 @onready var shake_label: Label = $MarginContainer/BottomLeftCard/BottomLeft/ShakeLabel
 @onready var cone_label: Label = $MarginContainer/BottomLeftCard/BottomLeft/ConeLabel
+@onready var touch_controls: Control = $TouchControls
 @onready var reticle_dot: ColorRect = $CenterReticle/Dot
 @onready var prompt_label: Label = $CenterReticle/PromptLabel
 @onready var toast_panel: PanelContainer = $ToastPanel
@@ -23,6 +27,7 @@ extends CanvasLayer
 @onready var next_level_button: Button = $ResultPanel/VBox/NextLevelButton
 @onready var restart_button: Button = $ResultPanel/VBox/RestartButton
 @onready var menu_button: Button = $ResultPanel/VBox/MenuButton
+@onready var help_dialog: Control = $HelpDialog
 
 var _toast_timer: float = 0.0
 var _player: Node = null
@@ -31,6 +36,7 @@ var _pip_used_style: StyleBoxFlat
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	prompt_label.text = ""
 	toast_panel.visible = false
 	result_panel.visible = false
@@ -48,12 +54,28 @@ func _ready() -> void:
 	GameManager.target_swapped.connect(_on_target_swapped)
 	GameManager.level_won.connect(_on_level_won)
 	GameManager.level_lost.connect(_on_level_lost)
+	GameManager.touch_controls_changed.connect(_on_touch_controls_changed)
+	MusicPlayer.mute_changed.connect(_on_mute_changed)
 
+	help_btn.pressed.connect(_on_help_pressed)
+	hud_sound_btn.pressed.connect(func() -> void: MusicPlayer.toggle_mute())
+	hud_menu_btn.pressed.connect(_on_menu_pressed)
 	next_level_button.pressed.connect(_on_next_level_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
 
+	if help_dialog and help_dialog.has_signal("closed"):
+		help_dialog.closed.connect(_on_help_closed)
+
+	_setup_touch_controls()
+	_on_mute_changed(MusicPlayer.is_muted)
 	_on_strike_changed(GameManager.strikes, GameManager.max_strikes)
+	_refresh_touch_layout()
+
+
+func _exit_tree() -> void:
+	if get_tree() and get_tree().paused:
+		get_tree().paused = false
 
 
 func _apply_hud_theme() -> void:
@@ -61,11 +83,6 @@ func _apply_hud_theme() -> void:
 		top_left_card.add_theme_stylebox_override(
 			"panel",
 			UIStyler.make_panel_style(Color(0.09, 0.14, 0.27, 0.86), Color(0.4, 0.88, 1.0, 0.95), 16, 3, 14, 10)
-		)
-	if top_right_card:
-		top_right_card.add_theme_stylebox_override(
-			"panel",
-			UIStyler.make_panel_style(Color(0.09, 0.14, 0.27, 0.82), Color(0.55, 0.78, 1.0, 0.85), 14, 2, 12, 8)
 		)
 	if bottom_left_card:
 		bottom_left_card.add_theme_stylebox_override(
@@ -96,9 +113,42 @@ func _apply_hud_theme() -> void:
 	_pip_ok_style = UIStyler.make_panel_style(Color(0.24, 0.86, 0.56, 1.0), Color.WHITE, 8, 2, 0, 0)
 	_pip_used_style = UIStyler.make_panel_style(Color(0.92, 0.28, 0.34, 1.0), Color(1.0, 0.78, 0.78, 1.0), 8, 2, 0, 0)
 
+	UIStyler.style_button(help_btn, Color(0.16, 0.58, 0.86), Color(1.0, 0.90, 0.42), 20, 2)
+	UIStyler.style_button(hud_menu_btn, Color(0.68, 0.28, 0.36), Color(1.0, 0.82, 0.86), 12, 2)
 	UIStyler.style_button(next_level_button, Color(0.18, 0.74, 0.46), Color(0.85, 1.0, 0.9), 14, 2)
 	UIStyler.style_button(restart_button, Color(0.2, 0.56, 0.88), Color(0.82, 0.94, 1.0), 14, 2)
 	UIStyler.style_button(menu_button, Color(0.86, 0.36, 0.42), Color(1.0, 0.84, 0.86), 14, 2)
+
+
+func _setup_touch_controls() -> void:
+	if not touch_controls:
+		return
+	if touch_controls.has_method("set_blocked_controls"):
+		touch_controls.call("set_blocked_controls", [help_btn, hud_sound_btn, hud_menu_btn])
+	touch_controls.move_vector_changed.connect(func(vec: Vector2) -> void:
+		if _player and _player.has_method("set_touch_move_vector"):
+			_player.call("set_touch_move_vector", vec)
+	)
+	touch_controls.look_delta.connect(func(d: Vector2) -> void:
+		if _player and _player.has_method("apply_touch_look"):
+			_player.call("apply_touch_look", d)
+	)
+	touch_controls.inspect_toggled.connect(func(active: bool) -> void:
+		if _player and _player.has_method("set_touch_focusing"):
+			_player.call("set_touch_focusing", active)
+	)
+	touch_controls.shake_pressed.connect(func() -> void:
+		if _player and _player.has_method("trigger_shake_action"):
+			_player.call("trigger_shake_action")
+	)
+	touch_controls.cone_pressed.connect(func() -> void:
+		if _player and _player.has_method("trigger_cone_action"):
+			_player.call("trigger_cone_action")
+	)
+	touch_controls.interact_pressed.connect(func() -> void:
+		if _player and _player.has_method("trigger_interact_action"):
+			_player.call("trigger_interact_action")
+	)
 
 
 func set_player(player: Node) -> void:
@@ -108,7 +158,13 @@ func set_player(player: Node) -> void:
 func _process(delta: float) -> void:
 	_update_round_header()
 	_update_shake_ui()
-	_update_cone_ui()
+	var cone_deployed := _update_cone_ui()
+	if touch_controls and touch_controls.visible and _player:
+		var p_prompt := ""
+		if _player.has_method("get_current_prompt"):
+			p_prompt = str(_player.call("get_current_prompt"))
+		touch_controls.call("update_action_states", p_prompt, GameManager.shake_charges, GameManager.can_shake_box(), cone_deployed)
+
 	if _toast_timer > 0.0:
 		_toast_timer = maxf(0.0, _toast_timer - delta)
 		if _toast_timer <= 0.0:
@@ -116,10 +172,16 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if help_dialog and help_dialog.visible:
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F1 or event.keycode == KEY_H:
+			_on_help_pressed()
+			return
 		if event.keycode == KEY_V:
 			MusicPlayer.toggle_mute()
-			show_toast("Music: OFF" if MusicPlayer.is_muted else "Music: ON", Color(0.7, 0.95, 1.0))
+			show_toast("Audio: OFF" if MusicPlayer.is_muted else "Audio: ON", Color(0.7, 0.95, 1.0))
 			return
 
 		if result_panel.visible:
@@ -134,7 +196,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_interact_prompt(prompt: String) -> void:
-	prompt_label.text = prompt
+	var display_prompt := prompt
+	if GameManager.touch_controls_enabled and display_prompt.begins_with("[E] "):
+		display_prompt = display_prompt.substr(4)
+	prompt_label.text = display_prompt
 	if reticle_dot:
 		var active := not prompt.is_empty()
 		reticle_dot.color = Color(0.45, 0.98, 1.0, 1.0) if active else Color(1.0, 1.0, 1.0, 0.92)
@@ -180,23 +245,70 @@ func _update_shake_ui() -> void:
 
 	if charges <= 0:
 		shake_bar.value = 0.0
-		shake_label.text = "[SPACE] Shake Box (0/%d) — Empty" % max_c
+		shake_label.text = "Box Shake (0/%d) — Empty" % max_c
 	elif rem <= 0.0:
 		shake_bar.value = 100.0
-		shake_label.text = "[SPACE] Shake Box (%d/%d) — Ready (<=%.0fm)" % [charges, max_c, range_m]
+		shake_label.text = "Box Shake (%d/%d) — Ready (<=%.0fm)" % [charges, max_c, range_m]
 	else:
 		shake_bar.value = clampf((1.0 - (rem / maxf(cd, 0.01))) * 100.0, 0.0, 100.0)
-		shake_label.text = "[SPACE] Shake Box (%d/%d) — %.1fs" % [charges, max_c, rem]
+		shake_label.text = "Box Shake (%d/%d) — %.1fs" % [charges, max_c, rem]
 
 
-func _update_cone_ui() -> void:
+func _update_cone_ui() -> bool:
 	if not cone_label or _player == null or not _player.has_method("get_cone_status"):
-		return
+		return false
 	var status: Dictionary = _player.call("get_cone_status")
-	if bool(status["deployed"]):
-		cone_label.text = "[Q] Recall Cone — Active (%.1fs)" % float(status["remaining"])
+	var deployed := bool(status["deployed"])
+	if deployed:
+		cone_label.text = "Traffic Cone — Active (%.1fs)" % float(status["remaining"])
 	else:
-		cone_label.text = "[Q] Traffic Cone — Ready"
+		cone_label.text = "Traffic Cone — Ready"
+	return deployed
+
+
+func _refresh_touch_layout() -> void:
+	var touch_on := GameManager.touch_controls_enabled
+	var help_open := help_dialog != null and help_dialog.visible
+	if touch_controls:
+		touch_controls.visible = touch_on and not GameManager.is_level_resolved and not help_open
+		if not touch_controls.visible and touch_controls.has_method("reset_state"):
+			touch_controls.call("reset_state")
+
+	if bottom_left_card:
+		bottom_left_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if touch_on else Control.SIZE_SHRINK_BEGIN
+
+
+func _on_touch_controls_changed(_enabled: bool) -> void:
+	_refresh_touch_layout()
+
+
+func _on_help_pressed() -> void:
+	if not help_dialog or help_dialog.visible:
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	help_dialog.call("open_dialog")
+	_refresh_touch_layout()
+
+
+func _on_help_closed() -> void:
+	get_tree().paused = false
+	_refresh_touch_layout()
+	if not GameManager.touch_controls_enabled and not GameManager.is_level_resolved:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _on_mute_changed(muted: bool) -> void:
+	if not hud_sound_btn:
+		return
+	hud_sound_btn.text = "Audio: OFF" if muted else "Audio: ON"
+	UIStyler.style_button(
+		hud_sound_btn,
+		Color(0.58, 0.28, 0.34) if muted else Color(0.18, 0.68, 0.56),
+		Color(1.0, 0.9, 0.45),
+		12,
+		2
+	)
 
 
 func _on_strike_changed(current_strikes: int, max_strikes: int) -> void:
@@ -231,6 +343,7 @@ func _on_target_swapped(_new_car: Node3D) -> void:
 
 func _on_level_won(summary: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_touch_layout()
 	var stars := int(summary["stars"])
 	result_stars.text = "★".repeat(stars) + "☆".repeat(3 - stars)
 	result_stars.visible = true
@@ -249,13 +362,14 @@ func _on_level_won(summary: Dictionary) -> void:
 		lines.append("+400 Pure Intuition (No Shake) Bonus")
 	result_subtitle.text = "\n".join(lines)
 
-	next_level_button.text = "Next Neighborhood [N]" if GameManager.has_next_level() else "Play From Level 1 [N]"
+	next_level_button.text = "Next Neighborhood" if GameManager.has_next_level() else "Play From Level 1"
 	next_level_button.visible = true
 	result_panel.visible = true
 
 
 func _on_level_lost(summary: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_touch_layout()
 	result_stars.visible = false
 	if int(summary["mode"]) == GameManager.GameMode.ENDLESS:
 		result_title.text = "Endless Shift Over!"
@@ -274,12 +388,15 @@ func _on_level_lost(summary: Dictionary) -> void:
 
 
 func _on_next_level_pressed() -> void:
+	get_tree().paused = false
 	GameManager.advance_to_next_level()
 
 
 func _on_restart_pressed() -> void:
+	get_tree().paused = false
 	GameManager.reset_level()
 
 
 func _on_menu_pressed() -> void:
+	get_tree().paused = false
 	GameManager.return_to_menu()

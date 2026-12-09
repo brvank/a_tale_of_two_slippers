@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="2_touch"]
+[ext_resource type="PackedScene" path="res://scenes/ui/help_dialog.tscn" id="3_help"]
 
 [node name="HUD" type="CanvasLayer"]
+process_mode = 3
 script = ExtResource("1_hud")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
@@ -66,22 +69,29 @@ custom_minimum_size = Vector2(32, 16)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TopRightCard" type="PanelContainer" parent="MarginContainer"]
+[node name="TopButtonsRow" type="HBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="TopRight" type="VBoxContainer" parent="MarginContainer/TopRightCard"]
+[node name="HelpButton" type="Button" parent="MarginContainer/TopButtonsRow"]
+custom_minimum_size = Vector2(46, 42)
 layout_mode = 2
-mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "?"
 
-[node name="ControlsHint" type="Label" parent="MarginContainer/TopRightCard/TopRight"]
+[node name="SoundButton" type="Button" parent="MarginContainer/TopButtonsRow"]
+custom_minimum_size = Vector2(96, 42)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 13
-text = "WASD Move | RMB Inspect | SPACE Shake | Q Cone | E Flag/Crosswalk | V Music | ESC Cursor (M Menu)"
-horizontal_alignment = 2
+theme_override_font_sizes/font_size = 14
+text = "Audio: ON"
+
+[node name="HudMenuButton" type="Button" parent="MarginContainer/TopButtonsRow"]
+custom_minimum_size = Vector2(82, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Menu"
 
 [node name="BottomLeftCard" type="PanelContainer" parent="MarginContainer"]
 layout_mode = 2
@@ -98,20 +108,23 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
 theme_override_font_sizes/font_size = 15
-text = "[Q] Traffic Cone — Ready"
+text = "Traffic Cone — Ready"
 
 [node name="ShakeLabel" type="Label" parent="MarginContainer/BottomLeftCard/BottomLeft"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 15
-text = "[SPACE] Shake Box (2/2) — Ready"
+text = "Box Shake (2/2) — Ready"
 
 [node name="ShakeBar" type="ProgressBar" parent="MarginContainer/BottomLeftCard/BottomLeft"]
-custom_minimum_size = Vector2(280, 16)
+custom_minimum_size = Vector2(260, 14)
 layout_mode = 2
 mouse_filter = 2
 value = 100.0
 show_percentage = false
+
+[node name="TouchControls" parent="." instance=ExtResource("2_touch")]
+visible = false
 
 [node name="CenterReticle" type="Control" parent="."]
 layout_mode = 3
@@ -211,16 +224,19 @@ visible = false
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Next Neighborhood [N]"
+text = "Next Neighborhood"
 
 [node name="RestartButton" type="Button" parent="ResultPanel/VBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Play Again [R]"
+text = "Play Again"
 
 [node name="MenuButton" type="Button" parent="ResultPanel/VBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Main Menu [M]"
+text = "Main Menu"
+
+[node name="HelpDialog" parent="." instance=ExtResource("3_help")]
+visible = false

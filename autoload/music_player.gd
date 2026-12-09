@@ -42,6 +42,7 @@ var _ambience_swell_phase: float = 0.0
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_music_player = AudioStreamPlayer.new()
 	var m_gen := AudioStreamGenerator.new()
 	m_gen.mix_rate = MIX_RATE

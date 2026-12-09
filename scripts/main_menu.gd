@@ -15,8 +15,10 @@ extends Control
 @onready var endless_map_opt: OptionButton = $SafeMargin/Scroll/Center/Panel/VBox/EndlessRow/MapSelect
 @onready var endless_best: Label = $SafeMargin/Scroll/Center/Panel/VBox/EndlessBestLabel
 @onready var story_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/StoryButton
+@onready var help_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/HelpButton
 @onready var story_launch_check: CheckBox = $SafeMargin/Scroll/Center/Panel/VBox/StoryRow/StoryLaunchCheck
 @onready var sound_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/SoundButton
+@onready var help_dialog: Control = $HelpDialog
 
 var _selected_diff: int = GameManager.Difficulty.DETECTIVE
 
@@ -36,6 +38,8 @@ func _ready() -> void:
 	lvl3_btn.pressed.connect(func() -> void: GameManager.start_session(2, GameManager.GameMode.SHIFT, _selected_diff))
 	endless_btn.pressed.connect(_on_endless_pressed)
 	story_btn.pressed.connect(_on_story_pressed)
+	if help_btn:
+		help_btn.pressed.connect(_on_help_pressed)
 	sound_btn.pressed.connect(_on_sound_pressed)
 	if story_launch_check:
 		story_launch_check.button_pressed = GameManager.show_story_on_launch
@@ -60,6 +64,8 @@ func _apply_kid_friendly_theme() -> void:
 	UIStyler.style_button(endless_btn, Color(0.56, 0.3, 0.86), Color(0.95, 0.78, 1.0), 14, 2)
 	if story_btn:
 		UIStyler.style_button(story_btn, Color(0.86, 0.56, 0.16), Color(1.0, 0.92, 0.52), 12, 2)
+	if help_btn:
+		UIStyler.style_button(help_btn, Color(0.16, 0.58, 0.86), Color(1.0, 0.90, 0.42), 16, 2)
 	if endless_map_opt:
 		UIStyler.style_button(endless_map_opt, Color(0.2, 0.32, 0.52), Color(0.72, 0.86, 1.0), 12, 2)
 
@@ -126,6 +132,11 @@ func _refresh_ui() -> void:
 
 func _on_story_pressed() -> void:
 	GameManager.open_story_cutscene()
+
+
+func _on_help_pressed() -> void:
+	if help_dialog and help_dialog.has_method("open_dialog"):
+		help_dialog.call("open_dialog")
 
 
 func _on_sound_pressed() -> void:

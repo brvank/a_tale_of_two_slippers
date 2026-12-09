@@ -29,8 +29,13 @@ MusicPlayer="*res://autoload/music_player.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/resizable=true
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
 
 [input]
 
@@ -92,3 +97,4 @@ place_cone={
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

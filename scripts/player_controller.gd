@@ -8,7 +8,8 @@ signal status_hint_requested(message: String)
 @export var walk_speed: float = 5.8
 @export var gravity: float = 18.0
 @export var mouse_sensitivity: float = 0.0022
-@export var car_flag_range: float = 10.5
+@export var touch_look_sensitivity: float = 0.0045
+@export var car_flag_range: float = 14.5
 @export var button_interact_range: float = 3.2
 
 const TRAFFIC_CONE_SCENE := preload("res://scenes/world/traffic_cone.tscn")
@@ -29,14 +30,44 @@ var _shake_anim_timer: float = 0.0
 var _current_prompt: String = ""
 var _current_interact_target: Node = null
 var _cone_instance: Node3D = null
+var _touch_move_vec: Vector2 = Vector2.ZERO
+var _touch_focusing: bool = false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if GameManager.touch_controls_enabled else Input.MOUSE_MODE_CAPTURED
+	GameManager.touch_controls_changed.connect(_on_touch_controls_changed)
 	if box_pivot:
 		box_pivot.position = _relaxed_box_pos
 		box_pivot.rotation = _relaxed_box_rot
 	call_deferred("_spawn_cone_gadget")
+
+
+func _on_touch_controls_changed(enabled: bool) -> void:
+	if enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not GameManager.is_level_resolved and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func set_touch_move_vector(vec: Vector2) -> void:
+	_touch_move_vec = vec
+
+
+func apply_touch_look(delta_px: Vector2) -> void:
+	if GameManager.is_level_resolved or get_tree().paused:
+		return
+	rotate_y(-delta_px.x * touch_look_sensitivity)
+	camera_pivot.rotate_x(-delta_px.y * touch_look_sensitivity)
+	camera_pivot.rotation.x = clampf(camera_pivot.rotation.x, deg_to_rad(-75.0), deg_to_rad(75.0))
+
+
+func set_touch_focusing(active: bool) -> void:
+	_touch_focusing = active
+
+
+func get_current_prompt() -> String:
+	return _current_prompt
 
 
 func _spawn_cone_gadget() -> void:
@@ -55,16 +86,19 @@ func get_cone_status() -> Dictionary:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x, deg_to_rad(-75.0), deg_to_rad(75.0))
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
+		if event.keycode == KEY_ESCAPE and not GameManager.touch_controls_enabled:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not GameManager.is_level_resolved:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if event.device != -1 and not GameManager.touch_controls_enabled:
+			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not GameManager.is_level_resolved:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:
@@ -86,6 +120,8 @@ func _handle_movement(delta: float) -> void:
 		velocity.y = 0.0
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if _touch_move_vec.length_squared() > 0.001:
+		input_dir = (input_dir + _touch_move_vec).limit_length(1.0)
 	var move_dir := (global_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	if move_dir != Vector3.ZERO:
@@ -99,7 +135,7 @@ func _handle_movement(delta: float) -> void:
 
 
 func _update_box_pose(delta: float) -> void:
-	var is_focusing := Input.is_action_pressed("focus_box")
+	var is_focusing := Input.is_action_pressed("focus_box") or _touch_focusing
 	var target_pos := _focused_box_pos if is_focusing else _relaxed_box_pos
 	var target_rot := _focused_box_rot if is_focusing else _relaxed_box_rot
 	var target_fov := _focused_fov if is_focusing else _relaxed_fov
@@ -148,26 +184,42 @@ func _update_interaction_ray() -> void:
 
 func _handle_actions() -> void:
 	if Input.is_action_just_pressed("box_shake"):
-		var res := GameManager.trigger_box_shake(global_position)
-		if bool(res["triggered"]):
-			_shake_anim_timer = 0.4
-			if not bool(res["in_range"]):
-				status_hint_requested.emit("Too faint! Target car is beyond %.0fm." % GameManager.get_shake_range())
-		elif GameManager.shake_charges <= 0:
-			status_hint_requested.emit("No Box Shakes left this round!")
+		trigger_shake_action()
 
-	if Input.is_action_just_pressed("place_cone") and _cone_instance != null:
-		if bool(_cone_instance.get("is_deployed")):
-			_cone_instance.call("recall")
-			status_hint_requested.emit("Traffic Cone picked up.")
-		else:
-			_deploy_cone_ahead()
+	if Input.is_action_just_pressed("place_cone"):
+		trigger_cone_action()
 
-	if Input.is_action_just_pressed("interact") and _current_interact_target != null:
-		if _current_interact_target.has_method("flag_car"):
-			_current_interact_target.call("flag_car")
-		elif _current_interact_target.has_method("press"):
-			_current_interact_target.call("press")
+	if Input.is_action_just_pressed("interact"):
+		trigger_interact_action()
+
+
+func trigger_shake_action() -> void:
+	var res := GameManager.trigger_box_shake(global_position)
+	if bool(res["triggered"]):
+		_shake_anim_timer = 0.4
+		if not bool(res["in_range"]):
+			status_hint_requested.emit("Too faint! Target car is beyond %.0fm." % GameManager.get_shake_range())
+	elif GameManager.shake_charges <= 0:
+		status_hint_requested.emit("No Box Shakes left this round!")
+
+
+func trigger_cone_action() -> void:
+	if _cone_instance == null:
+		return
+	if bool(_cone_instance.get("is_deployed")):
+		_cone_instance.call("recall")
+		status_hint_requested.emit("Traffic Cone picked up.")
+	else:
+		_deploy_cone_ahead()
+
+
+func trigger_interact_action() -> void:
+	if _current_interact_target == null:
+		return
+	if _current_interact_target.has_method("flag_car"):
+		_current_interact_target.call("flag_car")
+	elif _current_interact_target.has_method("press"):
+		_current_interact_target.call("press")
 
 
 func _deploy_cone_ahead() -> void:
