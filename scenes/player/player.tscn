@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/slipper_sync.gd" id="2_slipper"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cardboard"]
+albedo_color = Color(0.72, 0.56, 0.38, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_box_bottom"]
+material = SubResource("StandardMaterial3D_cardboard")
+size = Vector3(0.28, 0.012, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box_fb"]
+material = SubResource("StandardMaterial3D_cardboard")
+size = Vector3(0.28, 0.095, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box_lr"]
+material = SubResource("StandardMaterial3D_cardboard")
+size = Vector3(0.012, 0.095, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flap_lr"]
+material = SubResource("StandardMaterial3D_cardboard")
+size = Vector3(0.065, 0.01, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tape"]
+albedo_color = Color(0.84, 0.75, 0.56, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_tape"]
+material = SubResource("StandardMaterial3D_tape")
+size = Vector3(0.04, 0.096, 0.016)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sole"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_sole"]
+material = SubResource("StandardMaterial3D_sole")
+size = Vector3(0.068, 0.016, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_upper"]
+albedo_color = Color(0.22, 0.66, 0.72, 1)
+roughness = 0.75
+emission_enabled = true
+emission = Color(0.16, 0.58, 0.68, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_upper"]
+material = SubResource("StandardMaterial3D_upper")
+size = Vector3(0.064, 0.028, 0.092)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cuff"]
+albedo_color = Color(0.95, 0.93, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_cuff"]
+material = SubResource("StandardMaterial3D_cuff")
+size = Vector3(0.072, 0.02, 0.026)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_droplet"]
+albedo_color = Color(0.45, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.35, 0.75, 1, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_droplet"]
+material = SubResource("StandardMaterial3D_droplet")
+radius = 0.006
+height = 0.012
+radial_segments = 6
+rings = 3
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.25
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+fov = 72.0
+
+[node name="InteractionRay" type="RayCast3D" parent="CameraPivot/Camera3D"]
+target_position = Vector3(0, 0, -10)
+collision_mask = 20
+collide_with_areas = true
+
+[node name="BoxPivot" type="Node3D" parent="CameraPivot/Camera3D"]
+transform = Transform3D(0.983844, -0.042718, -0.173862, 0, 0.971338, -0.237703, 0.179025, 0.233863, 0.955645, 0.24, -0.23, -0.56)
+
+[node name="CardboardBox" type="Node3D" parent="CameraPivot/Camera3D/BoxPivot"]
+
+[node name="Bottom" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.048, 0)
+mesh = SubResource("BoxMesh_box_bottom")
+
+[node name="WallFront" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, -0.164)
+mesh = SubResource("BoxMesh_box_fb")
+
+[node name="WallBack" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, 0.164)
+mesh = SubResource("BoxMesh_box_fb")
+
+[node name="WallLeft" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.134, -0.004, 0)
+mesh = SubResource("BoxMesh_box_lr")
+
+[node name="WallRight" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.134, -0.004, 0)
+mesh = SubResource("BoxMesh_box_lr")
+
+[node name="FlapLeft" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(0.927184, 0.374607, 0, -0.374607, 0.927184, 0, 0, 0, 1, -0.162, 0.052, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_flap_lr")
+
+[node name="FlapRight" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(0.927184, -0.374607, 0, 0.374607, 0.927184, 0, 0, 0, 1, 0.162, 0.052, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_flap_lr")
+
+[node name="TapeFront" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/CardboardBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, -0.165)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tape")
+
+[node name="LeftSlipper" type="Node3D" parent="CameraPivot/Camera3D/BoxPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.032, 0)
+script = ExtResource("2_slipper")
+
+[node name="YawPivot" type="Node3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper"]
+
+[node name="TiltPivot" type="Node3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot"]
+
+[node name="HopVisual" type="Node3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot"]
+
+[node name="SoleMesh" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+material_override = SubResource("StandardMaterial3D_sole")
+mesh = SubResource("BoxMesh_sole")
+
+[node name="UpperMesh" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+material_override = SubResource("StandardMaterial3D_upper")
+mesh = SubResource("BoxMesh_upper")
+
+[node name="CuffMesh" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+material_override = SubResource("StandardMaterial3D_cuff")
+mesh = SubResource("BoxMesh_cuff")
+
+[node name="LiningMesh" type="MeshInstance3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+material_override = SubResource("StandardMaterial3D_cuff")
+
+[node name="GlowLight" type="OmniLight3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.01)
+light_color = Color(0.45, 0.88, 1, 1)
+light_energy = 0.45
+omni_range = 0.45
+
+[node name="SplashParticles" type="CPUParticles3D" parent="CameraPivot/Camera3D/BoxPivot/LeftSlipper/YawPivot/TiltPivot/HopVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.02)
+emitting = false
+amount = 10
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("SphereMesh_droplet")
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -1.8, 0)
+initial_velocity_min = 0.18
+initial_velocity_max = 0.34

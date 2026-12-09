@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/animal_agent.gd" id="1_animal"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_quad_body"]
+size = Vector3(0.28, 0.26, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quad_head"]
+size = Vector3(0.22, 0.22, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quad_tail"]
+size = Vector3(0.08, 0.08, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leg"]
+albedo_color = Color(0.25, 0.2, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quad_leg"]
+material = SubResource("StandardMaterial3D_leg")
+size = Vector3(0.08, 0.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bird_body"]
+size = Vector3(0.18, 0.16, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wing"]
+albedo_color = Color(0.92, 0.92, 0.95, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+material = SubResource("StandardMaterial3D_wing")
+size = Vector3(0.32, 0.04, 0.16)
+
+[node name="AnimalAgent" type="PathFollow3D"]
+rotation_mode = 1
+script = ExtResource("1_animal")
+
+[node name="QuadRoot" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+visibility_range_end = 70.0
+mesh = SubResource("BoxMesh_quad_body")
+
+[node name="Head" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.32)
+visibility_range_end = 70.0
+mesh = SubResource("BoxMesh_quad_head")
+
+[node name="Tail" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 0.36, 0.34)
+cast_shadow = 0
+visibility_range_end = 60.0
+mesh = SubResource("BoxMesh_quad_tail")
+
+[node name="LegFL" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.1, -0.18)
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = SubResource("BoxMesh_quad_leg")
+
+[node name="LegFR" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.1, -0.18)
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = SubResource("BoxMesh_quad_leg")
+
+[node name="LegRL" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.1, 0.18)
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = SubResource("BoxMesh_quad_leg")
+
+[node name="LegRR" type="MeshInstance3D" parent="QuadRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.1, 0.18)
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = SubResource("BoxMesh_quad_leg")
+
+[node name="BirdRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
+visible = false
+
+[node name="Body" type="MeshInstance3D" parent="BirdRoot"]
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_bird_body")
+
+[node name="WingL" type="MeshInstance3D" parent="BirdRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.02, 0)
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_wing")
+
+[node name="WingR" type="MeshInstance3D" parent="BirdRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.02, 0)
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_wing")

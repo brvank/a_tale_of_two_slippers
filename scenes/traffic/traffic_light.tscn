@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic_light.gd" id="1_light"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stop"]
+size = Vector3(4.4, 1.8, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pole"]
+albedo_color = Color(0.24, 0.26, 0.3, 1)
+metallic = 0.35
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+material = SubResource("StandardMaterial3D_pole")
+top_radius = 0.09
+bottom_radius = 0.11
+height = 3.8
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+material = SubResource("StandardMaterial3D_pole")
+size = Vector3(1.6, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_housing"]
+material = SubResource("StandardMaterial3D_pole")
+size = Vector3(0.46, 0.96, 0.42)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lamp"]
+radius = 0.14
+height = 0.28
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zebra"]
+albedo_color = Color(0.94, 0.94, 0.92, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_zebra"]
+material = SubResource("StandardMaterial3D_zebra")
+size = Vector3(0.45, 0.015, 1.8)
+
+[node name="TrafficLight" type="Node3D"]
+script = ExtResource("1_light")
+
+[node name="StopBarrier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StopBarrier"]
+shape = SubResource("BoxShape3D_stop")
+disabled = true
+
+[node name="PoleRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 0)
+
+[node name="PostMesh" type="MeshInstance3D" parent="PoleRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="ArmMesh" type="MeshInstance3D" parent="PoleRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 3.65, 0)
+mesh = SubResource("BoxMesh_arm")
+
+[node name="Housing" type="MeshInstance3D" parent="PoleRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 3.35, 0)
+mesh = SubResource("BoxMesh_housing")
+
+[node name="RedLamp" type="MeshInstance3D" parent="PoleRoot/Housing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("SphereMesh_lamp")
+
+[node name="GreenLamp" type="MeshInstance3D" parent="PoleRoot/Housing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("SphereMesh_lamp")
+
+[node name="ZebraStripes" type="Node3D" parent="."]
+
+[node name="S1" type="MeshInstance3D" parent="ZebraStripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_zebra")
+
+[node name="S2" type="MeshInstance3D" parent="ZebraStripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_zebra")
+
+[node name="S3" type="MeshInstance3D" parent="ZebraStripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_zebra")
+
+[node name="S4" type="MeshInstance3D" parent="ZebraStripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_zebra")

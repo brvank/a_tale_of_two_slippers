@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/car_agent.gd" id="1_car"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car_body"]
+size = Vector3(1.85, 1.25, 3.85)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_headlight"]
+albedo_color = Color(1, 0.96, 0.82, 1)
+emission_enabled = true
+emission = Color(1, 0.94, 0.72, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taillight"]
+albedo_color = Color(0.85, 0.12, 0.1, 1)
+emission_enabled = true
+emission = Color(0.95, 0.14, 0.1, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slipper_sole"]
+albedo_color = Color(0.16, 0.18, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_right_slipper"]
+albedo_color = Color(0.22, 0.66, 0.72, 1)
+roughness = 0.72
+emission_enabled = true
+emission = Color(0.25, 0.85, 0.95, 1)
+emission_energy_multiplier = 1.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slipper_cuff"]
+albedo_color = Color(0.96, 0.94, 0.89, 1)
+roughness = 0.92
+
+[node name="CarAgent" type="PathFollow3D"]
+rotation_mode = 1
+script = ExtResource("1_car")
+
+[node name="CarBody" type="AnimatableBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+sync_to_physics = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CarBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_car_body")
+
+[node name="FrontRayCast" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.95)
+target_position = Vector3(0, 0, -6.5)
+collision_mask = 12
+collide_with_areas = true
+hit_from_inside = true
+
+[node name="FrontRayLeft" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.55, -1.95)
+target_position = Vector3(0, 0, -6.2)
+collision_mask = 12
+collide_with_areas = true
+hit_from_inside = true
+
+[node name="FrontRayRight" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.55, -1.95)
+target_position = Vector3(0, 0, -6.2)
+collision_mask = 12
+collide_with_areas = true
+hit_from_inside = true
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="ChassisMesh" type="MeshInstance3D" parent="VisualRoot"]
+
+[node name="BumperFront" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.86)
+cast_shadow = 0
+
+[node name="BumperRear" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.86)
+cast_shadow = 0
+
+[node name="GrilleMesh" type="MeshInstance3D" parent="VisualRoot"]
+cast_shadow = 0
+
+[node name="CabinMesh" type="MeshInstance3D" parent="VisualRoot"]
+
+[node name="VanBodyMesh" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+
+[node name="TaxiSign" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0.25)
+visible = false
+cast_shadow = 0
+
+[node name="WheelFL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.34, -1.15)
+cast_shadow = 0
+
+[node name="WheelFR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.34, -1.15)
+cast_shadow = 0
+
+[node name="WheelRL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.34, 1.15)
+cast_shadow = 0
+
+[node name="WheelRR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.34, 1.15)
+cast_shadow = 0
+
+[node name="MirrorLeft" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.86, -0.58)
+cast_shadow = 0
+
+[node name="MirrorRight" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.86, -0.58)
+cast_shadow = 0
+
+[node name="HeadlightLeft" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.54, -1.86)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_headlight")
+
+[node name="HeadlightRight" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.54, -1.86)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_headlight")
+
+[node name="TaillightLeft" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.66, 1.87)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_taillight")
+
+[node name="TaillightRight" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.66, 1.87)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_taillight")
+
+[node name="HazardLeft" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.51, 1.88)
+cast_shadow = 0
+
+[node name="HazardRight" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.51, 1.88)
+cast_shadow = 0
+
+[node name="RightSlipperReveal" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 1.46, 0.25)
+visible = false
+
+[node name="SoleMesh" type="MeshInstance3D" parent="VisualRoot/RightSlipperReveal"]
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_slipper_sole")
+
+[node name="UpperMesh" type="MeshInstance3D" parent="VisualRoot/RightSlipperReveal"]
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_right_slipper")
+
+[node name="CuffMesh" type="MeshInstance3D" parent="VisualRoot/RightSlipperReveal"]
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_slipper_cuff")
+
+[node name="LiningMesh" type="MeshInstance3D" parent="VisualRoot/RightSlipperReveal"]
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_slipper_cuff")
+
+[node name="AlertLabel" type="Label3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+visible = false
+visibility_range_end = 45.0
+billboard = 1
+text = "HEY!"
+font_size = 48
+outline_size = 8

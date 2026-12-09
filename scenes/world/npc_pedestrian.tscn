@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npc_pedestrian.gd" id="1_npc"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(0.42, 0.54, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
+albedo_color = Color(0.92, 0.74, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+material = SubResource("StandardMaterial3D_skin")
+size = Vector3(0.28, 0.28, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hair"]
+size = Vector3(0.3, 0.12, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_limb"]
+size = Vector3(0.14, 0.48, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+material = SubResource("StandardMaterial3D_skin")
+size = Vector3(0.12, 0.44, 0.12)
+
+[node name="NPCPedestrian" type="PathFollow3D"]
+rotation_mode = 1
+script = ExtResource("1_npc")
+
+[node name="BodyPivot" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+visibility_range_end = 85.0
+mesh = SubResource("BoxMesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+visibility_range_end = 85.0
+mesh = SubResource("BoxMesh_head")
+
+[node name="Hair" type="MeshInstance3D" parent="BodyPivot/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+cast_shadow = 0
+visibility_range_end = 70.0
+mesh = SubResource("BoxMesh_hair")
+
+[node name="LegL" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.28, 0)
+visibility_range_end = 75.0
+mesh = SubResource("BoxMesh_limb")
+
+[node name="LegR" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.28, 0)
+visibility_range_end = 75.0
+mesh = SubResource("BoxMesh_limb")
+
+[node name="ArmL" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.82, 0)
+cast_shadow = 0
+visibility_range_end = 65.0
+mesh = SubResource("BoxMesh_arm")
+
+[node name="ArmR" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.82, 0)
+cast_shadow = 0
+visibility_range_end = 65.0
+mesh = SubResource("BoxMesh_arm")
