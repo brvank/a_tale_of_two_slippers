@@ -44,13 +44,13 @@ text = "Level 1: Sunny Suburb Loop • Detective"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 19
-text = "Shift 1 / 3 • Score: 0"
+text = "Round 1 / 3 • Score: 0"
 
 [node name="StrikesLabel" type="Label" parent="MarginContainer/TopLeftCard/TopLeft"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 18
-text = "Traffic Permits Left: 3 / 3"
+text = "Tries Left: 3 / 3"
 
 [node name="StrikePips" type="HBoxContainer" parent="MarginContainer/TopLeftCard/TopLeft"]
 layout_mode = 2
@@ -91,10 +91,10 @@ theme_override_font_sizes/font_size = 16
 text = "Audio: ON"
 
 [node name="HudMenuButton" type="Button" parent="MarginContainer/TopButtonsRow"]
-custom_minimum_size = Vector2(104, 52)
+custom_minimum_size = Vector2(116, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Menu"
+text = "⏸ Pause"
 
 [node name="BottomLeftCard" type="PanelContainer" parent="MarginContainer"]
 layout_mode = 2
@@ -111,13 +111,13 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
 theme_override_font_sizes/font_size = 17
-text = "Traffic Cone — Ready"
+text = "Stop Cone — Ready"
 
 [node name="ShakeLabel" type="Label" parent="MarginContainer/BottomLeftCard/BottomLeft"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 17
-text = "Box Shake (2/2) — Ready"
+text = "Shake Box (2/2) — Ready!"
 
 [node name="ShakeBar" type="ProgressBar" parent="MarginContainer/BottomLeftCard/BottomLeft"]
 custom_minimum_size = Vector2(280, 16)
@@ -201,7 +201,7 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 32
-text = "Shift Complete!"
+text = "You Won!"
 horizontal_alignment = 1
 
 [node name="ResultStars" type="Label" parent="ResultPanel/VBox"]
@@ -239,7 +239,7 @@ visible = false
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Next Neighborhood"
+text = "Next Level ▶"
 
 [node name="RestartButton" type="Button" parent="ResultPanel/VBox"]
 custom_minimum_size = Vector2(0, 50)
@@ -249,6 +249,82 @@ text = "Play Again"
 
 [node name="MenuButton" type="Button" parent="ResultPanel/VBox"]
 custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Main Menu"
+
+[node name="PauseModal" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.1, 0.72)
+
+[node name="Center" type="CenterContainer" parent="PauseModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="PauseModal/Center"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="PauseModal/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="PauseModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.18, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "Game Paused"
+horizontal_alignment = 1
+
+[node name="PauseInfo" type="Label" parent="PauseModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Sunny Suburb • Round 1 / 3"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="PauseResumeBtn" type="Button" parent="PauseModal/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "▶  Resume Game"
+
+[node name="PauseHelpBtn" type="Button" parent="PauseModal/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "?  How to Play"
+
+[node name="PauseRestartBtn" type="Button" parent="PauseModal/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "↻  Restart Level"
+
+[node name="PauseMenuBtn" type="Button" parent="PauseModal/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Main Menu"

@@ -116,9 +116,9 @@ func update_action_states(prompt: String, shake_charges: int, shake_ready: bool,
 			_interact_active = has_target
 			_style_flag_btn()
 		if has_target:
-			flag_btn.text = "PRESS" if prompt.to_lower().contains("crosswalk") else "FLAG CAR"
+			flag_btn.text = "RED LIGHT!" if prompt.to_lower().contains("crosswalk") else "PICK CAR!"
 		else:
-			flag_btn.text = "AIM"
+			flag_btn.text = "AIM CAR"
 		flag_btn.disabled = not has_target
 
 	if shake_btn:
@@ -126,7 +126,7 @@ func update_action_states(prompt: String, shake_charges: int, shake_ready: bool,
 		shake_btn.disabled = (shake_charges <= 0 or not shake_ready)
 
 	if cone_btn:
-		cone_btn.text = "RECALL" if cone_deployed else "CONE"
+		cone_btn.text = "PICK UP" if cone_deployed else "STOP CONE"
 
 
 func _on_left_zone_gui_input(event: InputEvent) -> void:
@@ -335,8 +335,10 @@ func _style_inspect_btn() -> void:
 	if not inspect_btn:
 		return
 	if _is_inspecting:
+		inspect_btn.text = "ZOOM OUT"
 		UIStyler.style_button(inspect_btn, Color(0.16, 0.74, 0.68, 0.94), Color(0.82, 1.0, 0.96), 16, 3)
 	else:
+		inspect_btn.text = "ZOOM IN"
 		UIStyler.style_button(inspect_btn, Color(0.20, 0.30, 0.48, 0.86), Color(0.68, 0.82, 0.98), 16, 2)
 
 

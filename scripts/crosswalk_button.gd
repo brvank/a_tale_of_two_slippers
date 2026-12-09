@@ -29,8 +29,8 @@ func _process(delta: float) -> void:
 
 func get_interact_prompt() -> String:
 	if _cooldown_timer > 0.0:
-		return "Crosswalk Wait (%.1fs)" % _cooldown_timer
-	return "[E] Press Crosswalk"
+		return "Crosswalk Wait (%.0fs)" % ceil(_cooldown_timer)
+	return "[E] Turn Light Red (Crosswalk)"
 
 
 func press() -> void:

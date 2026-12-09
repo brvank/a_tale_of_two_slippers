@@ -95,15 +95,15 @@ theme_override_constants/separation = 14
 alignment = 2
 
 [node name="ConeBtn" type="Button" parent="ActionCluster/TopRow"]
-custom_minimum_size = Vector2(134, 66)
+custom_minimum_size = Vector2(142, 66)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "CONE"
+theme_override_font_sizes/font_size = 17
+text = "STOP CONE"
 
 [node name="ShakeBtn" type="Button" parent="ActionCluster/TopRow"]
-custom_minimum_size = Vector2(140, 66)
+custom_minimum_size = Vector2(146, 66)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "SHAKE"
 
 [node name="BottomRow" type="HBoxContainer" parent="ActionCluster"]
@@ -113,13 +113,13 @@ theme_override_constants/separation = 14
 alignment = 2
 
 [node name="InspectBtn" type="Button" parent="ActionCluster/BottomRow"]
-custom_minimum_size = Vector2(134, 74)
+custom_minimum_size = Vector2(142, 74)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "INSPECT"
+theme_override_font_sizes/font_size = 17
+text = "ZOOM IN"
 
 [node name="FlagBtn" type="Button" parent="ActionCluster/BottomRow"]
-custom_minimum_size = Vector2(140, 74)
+custom_minimum_size = Vector2(146, 74)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "FLAG"
+theme_override_font_sizes/font_size = 18
+text = "AIM CAR"

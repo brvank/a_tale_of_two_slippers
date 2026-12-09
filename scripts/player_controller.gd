@@ -166,7 +166,7 @@ func _update_interaction_ray() -> void:
 		var car := _resolve_car_agent(collider)
 		if car != null and hit_dist <= car_flag_range:
 			new_target = car
-			new_prompt = "[E] Flag Car"
+			new_prompt = "[E] Pick This Car!"
 		else:
 			var interactable := _resolve_interactable(collider)
 			if interactable != null and hit_dist <= button_interact_range:
@@ -198,9 +198,9 @@ func trigger_shake_action() -> void:
 	if bool(res["triggered"]):
 		_shake_anim_timer = 0.4
 		if not bool(res["in_range"]):
-			status_hint_requested.emit("Too faint! Target car is beyond %.0fm." % GameManager.get_shake_range())
+			status_hint_requested.emit("Too far! Walk closer to the cars first!")
 	elif GameManager.shake_charges <= 0:
-		status_hint_requested.emit("No Box Shakes left this round!")
+		status_hint_requested.emit("No Box Shakes left until next round!")
 
 
 func trigger_cone_action() -> void:
@@ -208,7 +208,7 @@ func trigger_cone_action() -> void:
 		return
 	if bool(_cone_instance.get("is_deployed")):
 		_cone_instance.call("recall")
-		status_hint_requested.emit("Traffic Cone picked up.")
+		status_hint_requested.emit("Stop Cone picked up!")
 	else:
 		_deploy_cone_ahead()
 
@@ -232,7 +232,7 @@ func _deploy_cone_ahead() -> void:
 	if not hit.is_empty():
 		target_pos = hit["position"] as Vector3
 	_cone_instance.call("deploy", target_pos, global_rotation.y)
-	status_hint_requested.emit("Traffic Cone placed! Lane halted for 10s.")
+	status_hint_requested.emit("Stop Cone placed! Cars stop for 10s!")
 
 
 func _resolve_car_agent(node: Object) -> Node:

@@ -584,14 +584,14 @@ func _reset_round_shake_charges() -> void:
 
 func _get_round_modifier_text() -> String:
 	if game_mode == GameMode.ENDLESS:
-		return "Round %d — Speed +%.0f%%" % [current_round, (get_speed_multiplier() - 1.0) * 100.0]
+		return "Round %d — Faster Cars!" % current_round
 	match current_round:
 		1:
-			return "Shift 1/3 — Morning Traffic"
+			return "Round 1/3 — Morning Traffic"
 		2:
-			return "Shift 2/3 — Lookalike Surge!"
+			return "Round 2/3 — Lookalike Cars!"
 		3:
-			return "Shift 3/3 — Rush Hour" + (" + Slipper Hops!" if difficulty != Difficulty.COZY else "!")
+			return "Round 3/3 — Rush Hour" + (" + Slipper Hops!" if difficulty != Difficulty.COZY else "!")
 	return ""
 
 

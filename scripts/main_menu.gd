@@ -3,27 +3,33 @@ extends Control
 ## 3-level Shift Select, Endless Arcade launch, and music mute toggle.
 
 @onready var main_panel: PanelContainer = $SafeMargin/Scroll/Center/Panel
-@onready var title_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/Title
-@onready var cozy_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/CozyButton
-@onready var detective_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/DetectiveButton
-@onready var rush_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/RushButton
-@onready var diff_desc: Label = $SafeMargin/Scroll/Center/Panel/VBox/DiffDesc
+@onready var title_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/TitleBox/Title
+@onready var cozy_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffSection/DiffRow/CozyButton
+@onready var detective_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffSection/DiffRow/DetectiveButton
+@onready var rush_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffSection/DiffRow/RushButton
+@onready var diff_desc: Label = $SafeMargin/Scroll/Center/Panel/VBox/DiffSection/DiffDesc
 
-@onready var lvl1_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level1Btn
-@onready var lvl2_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level2Btn
-@onready var lvl3_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LevelsBox/Level3Btn
-@onready var endless_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/EndlessRow/EndlessBtn
-@onready var endless_map_opt: OptionButton = $SafeMargin/Scroll/Center/Panel/VBox/EndlessRow/MapSelect
-@onready var endless_best: Label = $SafeMargin/Scroll/Center/Panel/VBox/EndlessBestLabel
+@onready var levels_card: PanelContainer = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/LevelsCard
+@onready var endless_card: PanelContainer = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/EndlessCard
+@onready var lives_card: PanelContainer = $SafeMargin/Scroll/Center/Panel/VBox/LivesCard
+@onready var resume_card: PanelContainer = $SafeMargin/Scroll/Center/Panel/VBox/ResumeCard
+@onready var resume_info: Label = $SafeMargin/Scroll/Center/Panel/VBox/ResumeCard/ResumeRow/ResumeInfo
+
+@onready var lvl1_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/LevelsCard/LevelsVBox/LevelsBox/Level1Btn
+@onready var lvl2_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/LevelsCard/LevelsVBox/LevelsBox/Level2Btn
+@onready var lvl3_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/LevelsCard/LevelsVBox/LevelsBox/Level3Btn
+@onready var endless_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/EndlessCard/EndlessVBox/EndlessBtn
+@onready var endless_map_opt: OptionButton = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/EndlessCard/EndlessVBox/MapSelect
+@onready var endless_best: Label = $SafeMargin/Scroll/Center/Panel/VBox/ModesRow/EndlessCard/EndlessVBox/EndlessBestLabel
 @onready var story_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/StoryButton
 @onready var help_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/HelpButton
 @onready var story_launch_check: CheckBox = $SafeMargin/Scroll/Center/Panel/VBox/StoryRow/StoryLaunchCheck
 @onready var sound_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/SoundButton
 @onready var exit_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/ExitButton
-@onready var lives_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/LivesRow/LivesLabel
-@onready var lives_timer_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/LivesRow/LivesTimerLabel
-@onready var watch_ad_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LivesRow/WatchAdBtn
-@onready var resume_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ResumeBtn
+@onready var lives_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/LivesCard/LivesRow/LivesLabel
+@onready var lives_timer_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/LivesCard/LivesRow/LivesTimerLabel
+@onready var watch_ad_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/LivesCard/LivesRow/WatchAdBtn
+@onready var resume_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/ResumeCard/ResumeRow/ResumeBtn
 @onready var no_lives_modal: Control = $NoLivesModal
 @onready var no_lives_panel: PanelContainer = $NoLivesModal/Center/Panel
 @onready var no_lives_body: Label = $NoLivesModal/Center/Panel/VBox/Body
@@ -39,29 +45,14 @@ var _ad_feedback_override: String = ""
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	UIStyler.apply_breathing(title_label, _anim_time, 0.016, 2.0, 0.0)
-	UIStyler.apply_breathing(story_btn, _anim_time, 0.030, 2.6, 0.4)
-	UIStyler.apply_breathing(help_btn, _anim_time, 0.036, 2.8, 1.2)
-	UIStyler.apply_breathing(lvl1_btn, _anim_time, 0.012, 2.2, 0.0)
-	UIStyler.apply_breathing(lvl2_btn, _anim_time, 0.012, 2.2, 0.9)
-	UIStyler.apply_breathing(lvl3_btn, _anim_time, 0.012, 2.2, 1.8)
-	UIStyler.apply_breathing(endless_btn, _anim_time, 0.020, 2.4, 2.4)
-	if resume_btn and resume_btn.visible:
-		UIStyler.apply_breathing(resume_btn, _anim_time, 0.024, 2.6, 0.2)
+	if resume_card and resume_card.visible and resume_btn:
+		UIStyler.apply_breathing(resume_btn, _anim_time, 0.025, 2.6, 0.2)
 	if watch_ad_btn and not watch_ad_btn.disabled:
-		UIStyler.apply_breathing(watch_ad_btn, _anim_time, 0.028, 2.6, 0.7)
+		UIStyler.apply_breathing(watch_ad_btn, _anim_time, 0.022, 2.4, 0.7)
 	elif watch_ad_btn:
 		watch_ad_btn.scale = Vector2.ONE
 	if no_lives_modal and no_lives_modal.visible and no_lives_watch_btn and not no_lives_watch_btn.disabled:
-		UIStyler.apply_breathing(no_lives_watch_btn, _anim_time, 0.032, 2.8, 0.3)
-
-	var diff_btns: Array[Button] = [cozy_btn, detective_btn, rush_btn]
-	for b in diff_btns:
-		if b:
-			if b.button_pressed:
-				UIStyler.apply_breathing(b, _anim_time, 0.028, 3.0, 0.5)
-			else:
-				b.scale = Vector2.ONE
+		UIStyler.apply_breathing(no_lives_watch_btn, _anim_time, 0.028, 2.8, 0.3)
 
 
 func _ready() -> void:
@@ -114,7 +105,27 @@ func _apply_kid_friendly_theme() -> void:
 	if main_panel:
 		main_panel.add_theme_stylebox_override(
 			"panel",
-			UIStyler.make_panel_style(Color(0.11, 0.17, 0.32, 0.96), Color(1.0, 0.84, 0.28, 1.0), 22, 4, 24, 16)
+			UIStyler.make_panel_style(Color(0.08, 0.13, 0.27, 0.96), Color(1.0, 0.84, 0.22, 1.0), 24, 4, 24, 18)
+		)
+	if lives_card:
+		lives_card.add_theme_stylebox_override(
+			"panel",
+			UIStyler.make_panel_style(Color(0.06, 0.10, 0.21, 0.95), Color(0.32, 0.74, 0.96, 0.65), 14, 2, 14, 8)
+		)
+	if resume_card:
+		resume_card.add_theme_stylebox_override(
+			"panel",
+			UIStyler.make_panel_style(Color(0.07, 0.22, 0.18, 0.96), Color(0.32, 0.95, 0.62, 1.0), 16, 3, 14, 10)
+		)
+	if levels_card:
+		levels_card.add_theme_stylebox_override(
+			"panel",
+			UIStyler.make_panel_style(Color(0.06, 0.11, 0.22, 0.92), Color(0.36, 0.88, 0.72, 0.7), 18, 2, 16, 14)
+		)
+	if endless_card:
+		endless_card.add_theme_stylebox_override(
+			"panel",
+			UIStyler.make_panel_style(Color(0.08, 0.10, 0.24, 0.92), Color(0.74, 0.54, 1.0, 0.75), 18, 2, 16, 14)
 		)
 	UIStyler.style_button(lvl1_btn, Color(0.16, 0.56, 0.82), Color(0.75, 0.94, 1.0), 14, 2)
 	UIStyler.style_button(lvl2_btn, Color(0.18, 0.64, 0.54), Color(0.75, 1.0, 0.88), 14, 2)
@@ -173,11 +184,11 @@ func _refresh_ui() -> void:
 
 	match _selected_diff:
 		GameManager.Difficulty.COZY:
-			diff_desc.text = "Cozy: 3 Box Shakes/round (32m range, horn + hazards), no slipper hops, relaxed traffic."
+			diff_desc.text = "Easy: 3 Box Shakes! Nearby cars honk & blink. Slow traffic."
 		GameManager.Difficulty.DETECTIVE:
-			diff_desc.text = "Detective: 2 Box Shakes/round (20m range, wiggle/hazards only), slipper hops in Shift 3, faster traffic."
+			diff_desc.text = "Normal: 2 Box Shakes. Nearby cars blink. Slipper hops in Round 3."
 		GameManager.Difficulty.RUSH_HOUR:
-			diff_desc.text = "Rush Hour: 1 Box Shake/round (15m range, no horn), 4.5s crosswalks, slipper hops in Shift 2+."
+			diff_desc.text = "Hard: 1 Box Shake. Fast cars & slipper hops in Round 2+!"
 
 	var level_btns: Array[Button] = [lvl1_btn, lvl2_btn, lvl3_btn]
 	for i in level_btns.size():
@@ -185,14 +196,14 @@ func _refresh_ui() -> void:
 		var stars := int(rec["stars"])
 		var best_score := int(rec["score"])
 		var star_text := "★".repeat(stars) + "☆".repeat(3 - stars)
-		var base_name := str(GameManager.LEVELS[i]["name"])
+		var short_name := str(GameManager.LEVELS[i]["short"])
 		if best_score > 0:
-			level_btns[i].text = "%s   |   %s   Best: %d" % [base_name, star_text, best_score]
+			level_btns[i].text = "%d. %s   •   %s (%d)" % [i + 1, short_name, star_text, best_score]
 		else:
-			level_btns[i].text = "%s   |   ☆☆☆   Ready to Play!" % base_name
+			level_btns[i].text = "%d. %s   •   ☆☆☆" % [i + 1, short_name]
 
 	var e_rec := GameManager.get_best_endless(_selected_diff)
-	endless_best.text = "Best Endless (%s): %d Cases  |  Score: %d" % [
+	endless_best.text = "Best (%s): %d Found  |  %d pts" % [
 		GameManager.get_difficulty_name(_selected_diff),
 		int(e_rec["cases"]),
 		int(e_rec["score"])
@@ -234,12 +245,14 @@ func _on_resume_pressed() -> void:
 
 
 func _refresh_resume_ui() -> void:
-	if not resume_btn:
-		return
 	var can_resume := GameManager.has_suspended_game()
-	resume_btn.visible = can_resume
-	if can_resume:
-		resume_btn.text = "▶  Resume Game  (%s)" % GameManager.get_suspended_summary()
+	if resume_card:
+		resume_card.visible = can_resume
+	if resume_info and can_resume:
+		resume_info.text = "Paused Game:  %s" % GameManager.get_suspended_summary()
+	if resume_btn:
+		resume_btn.visible = can_resume
+		resume_btn.text = "▶  Resume Game"
 
 
 func _on_endless_pressed() -> void:
