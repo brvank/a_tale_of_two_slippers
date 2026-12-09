@@ -19,8 +19,9 @@ signal interact_pressed
 @onready var inspect_btn: Button = $ActionCluster/BottomRow/InspectBtn
 @onready var flag_btn: Button = $ActionCluster/BottomRow/FlagBtn
 
-const STICK_MAX_RADIUS := 56.0
+const STICK_MAX_RADIUS := 62.0
 
+var _anim_time: float = 0.0
 var _stick_touch_idx: int = -1
 var _stick_touch_mode: int = 0 # 0 = direct canvas, 1 = screen_transform inv, 2 = win-to-vp scale
 var _look_touch_idx: int = -1
@@ -64,6 +65,29 @@ func _ready() -> void:
 			return
 		set_inspecting(not _is_inspecting)
 	)
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_anim_time += delta
+	if stick_knob:
+		if _stick_touch_idx == -1 and not _gui_stick_dragging:
+			UIStyler.apply_breathing(stick_knob, _anim_time, 0.04, 2.4, 0.0)
+		else:
+			stick_knob.pivot_offset = stick_knob.size * 0.5
+			stick_knob.scale = Vector2(1.06, 1.06)
+
+	if flag_btn:
+		if _interact_active:
+			UIStyler.apply_breathing(flag_btn, _anim_time, 0.05, 3.6, 0.0)
+		else:
+			flag_btn.scale = Vector2.ONE
+
+	if shake_btn and not shake_btn.disabled:
+		UIStyler.apply_breathing(shake_btn, _anim_time, 0.022, 2.5, 1.1)
+	elif shake_btn:
+		shake_btn.scale = Vector2.ONE
 
 
 func set_blocked_controls(controls: Array) -> void:
@@ -278,12 +302,12 @@ func _apply_styles() -> void:
 	if stick_base:
 		stick_base.add_theme_stylebox_override(
 			"panel",
-			UIStyler.make_panel_style(Color(0.08, 0.14, 0.27, 0.48), Color(0.45, 0.90, 1.0, 0.78), 80, 3, 0, 0)
+			UIStyler.make_panel_style(Color(0.08, 0.14, 0.27, 0.48), Color(0.45, 0.90, 1.0, 0.78), 88, 3, 0, 0)
 		)
 	_style_knob(false)
 
-	UIStyler.style_button(cone_btn, Color(0.86, 0.54, 0.14, 0.88), Color(1.0, 0.88, 0.45), 16, 2)
-	UIStyler.style_button(shake_btn, Color(0.18, 0.62, 0.84, 0.88), Color(0.75, 0.95, 1.0), 16, 2)
+	UIStyler.style_button(cone_btn, Color(0.86, 0.54, 0.14, 0.88), Color(1.0, 0.88, 0.45), 18, 3)
+	UIStyler.style_button(shake_btn, Color(0.18, 0.62, 0.84, 0.88), Color(0.75, 0.95, 1.0), 18, 3)
 	_style_inspect_btn()
 	_style_flag_btn()
 
@@ -295,7 +319,7 @@ func _style_knob(active: bool) -> void:
 	var border := Color(1.0, 0.92, 0.45, 1.0) if active else Color(1.0, 1.0, 1.0, 0.95)
 	stick_knob.add_theme_stylebox_override(
 		"panel",
-		UIStyler.make_panel_style(bg, border, 36, 3, 0, 0)
+		UIStyler.make_panel_style(bg, border, 41, 3, 0, 0)
 	)
 
 

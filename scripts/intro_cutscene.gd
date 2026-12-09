@@ -123,6 +123,8 @@ func _process(delta: float) -> void:
 	_animate_stage(delta)
 	_animate_cars_and_clouds(delta)
 	_update_subtitle_and_advance(delta)
+	UIStyler.apply_breathing(next_btn, _total_time, 0.032, 2.8, 0.0)
+	UIStyler.apply_breathing(title_banner, _total_time, 0.024, 2.2, 0.8)
 
 
 func _setup_slippers() -> void:

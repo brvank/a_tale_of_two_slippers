@@ -329,7 +329,7 @@ theme_override_constants/separation = 10
 [node name="ChapterLabel" type="Label" parent="Overlay/Margin/Layout/TopBar/ChapterPanel/ChapterRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "Chapter 1 / 5 • Two Cozy Slippers"
 
 [node name="TopSpacer" type="Control" parent="Overlay/Margin/Layout/TopBar"]
@@ -337,15 +337,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="SoundButton" type="Button" parent="Overlay/Margin/Layout/TopBar"]
-custom_minimum_size = Vector2(126, 40)
+custom_minimum_size = Vector2(142, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Audio: ON"
 
 [node name="SkipButton" type="Button" parent="Overlay/Margin/Layout/TopBar"]
-custom_minimum_size = Vector2(150, 40)
+custom_minimum_size = Vector2(174, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Skip Story [ESC]"
 
 [node name="CenterSpacer" type="Control" parent="Overlay/Margin/Layout"]
@@ -358,7 +358,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.44, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.18, 1)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 46
 text = "A Tale of Two Slippers"
 horizontal_alignment = 1
 
@@ -379,12 +379,12 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox"]
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.18, 1)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 23
 text = "Once upon a time..."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -392,12 +392,12 @@ autowrap_mode = 3
 
 [node name="ControlsRow" type="HBoxContainer" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="LaunchCheck" type="CheckBox" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox/ControlsRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.94, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 button_pressed = true
 text = "Show story on every game launch"
 
@@ -406,19 +406,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox/ControlsRow"]
-custom_minimum_size = Vector2(96, 38)
+custom_minimum_size = Vector2(114, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Back"
 
 [node name="ReplayButton" type="Button" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox/ControlsRow"]
-custom_minimum_size = Vector2(116, 38)
+custom_minimum_size = Vector2(138, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Replay Line"
 
 [node name="NextButton" type="Button" parent="Overlay/Margin/Layout/SubtitlePanel/SubVBox/ControlsRow"]
-custom_minimum_size = Vector2(168, 38)
+custom_minimum_size = Vector2(204, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "Next [SPACE]"

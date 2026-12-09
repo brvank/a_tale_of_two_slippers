@@ -39,10 +39,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
 
 [node name="Scroll" type="ScrollContainer" parent="SafeMargin"]
 layout_mode = 2
@@ -54,12 +54,12 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="Panel" type="PanelContainer" parent="SafeMargin/Scroll/Center"]
-custom_minimum_size = Vector2(700, 0)
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="SafeMargin/Scroll/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="HeaderRow" type="HBoxContainer" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
@@ -71,31 +71,37 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.48, 0.96, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.2, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 33
 text = "A Tale of Two Slippers"
 
 [node name="StoryButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
-custom_minimum_size = Vector2(104, 36)
+custom_minimum_size = Vector2(118, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Story"
 
 [node name="HelpButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
-custom_minimum_size = Vector2(44, 36)
+custom_minimum_size = Vector2(54, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "?"
 
 [node name="SoundButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
-custom_minimum_size = Vector2(120, 36)
+custom_minimum_size = Vector2(138, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Music: ON"
+
+[node name="ExitButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Exit"
 
 [node name="Subtitle" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Watch your magical left slipper wiggle, tilt, and bounce to find its missing twin!"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -108,7 +114,7 @@ alignment = 1
 [node name="StoryLaunchCheck" type="CheckBox" parent="SafeMargin/Scroll/Center/Panel/VBox/StoryRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.94, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 button_pressed = true
 text = "Show story cutscene on every game launch"
 
@@ -118,41 +124,41 @@ layout_mode = 2
 [node name="DiffHeader" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.42, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "1. Pick Your Mode"
 horizontal_alignment = 1
 
 [node name="DiffRow" type="HBoxContainer" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="CozyButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/DiffRow"]
-custom_minimum_size = Vector2(156, 36)
+custom_minimum_size = Vector2(178, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 toggle_mode = true
 text = "Cozy"
 
 [node name="DetectiveButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/DiffRow"]
-custom_minimum_size = Vector2(156, 36)
+custom_minimum_size = Vector2(178, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 toggle_mode = true
 button_pressed = true
 text = "Detective"
 
 [node name="RushButton" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/DiffRow"]
-custom_minimum_size = Vector2(156, 36)
+custom_minimum_size = Vector2(178, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 toggle_mode = true
 text = "Rush Hour"
 
 [node name="DiffDesc" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.93, 0.68, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "Detective rules..."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -163,30 +169,30 @@ layout_mode = 2
 [node name="LevelsHeader" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.56, 0.96, 0.8, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "2. Choose a Neighborhood (3-Round Shift)"
 horizontal_alignment = 1
 
 [node name="LevelsBox" type="VBoxContainer" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 8
 
 [node name="Level1Btn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/LevelsBox"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "Level 1: Sunny Suburb Loop"
 
 [node name="Level2Btn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/LevelsBox"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "Level 2: Cobblestone Market"
 
 [node name="Level3Btn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/LevelsBox"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "Level 3: Rush Hour Downtown"
 
 [node name="HSeparator3" type="HSeparator" parent="SafeMargin/Scroll/Center/Panel/VBox"]
@@ -195,19 +201,19 @@ layout_mode = 2
 [node name="EndlessHeader" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.72, 1, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "Endless Arcade (90s Start, +40s per Solve)"
 horizontal_alignment = 1
 
 [node name="EndlessRow" type="HBoxContainer" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="MapSelect" type="OptionButton" parent="SafeMargin/Scroll/Center/Panel/VBox/EndlessRow"]
-custom_minimum_size = Vector2(230, 38)
+custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 selected = 0
 item_count = 3
 popup/item_0/text = "Sunny Suburb"
@@ -218,15 +224,15 @@ popup/item_2/text = "Rush Hour Downtown"
 popup/item_2/id = 2
 
 [node name="EndlessBtn" type="Button" parent="SafeMargin/Scroll/Center/Panel/VBox/EndlessRow"]
-custom_minimum_size = Vector2(230, 38)
+custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "Start Endless Shift"
 
 [node name="EndlessBestLabel" type="Label" parent="SafeMargin/Scroll/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.96, 0.76, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "Best Endless: 0 Cases | Score: 0"
 horizontal_alignment = 1
 

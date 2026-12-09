@@ -3,6 +3,7 @@ extends Control
 ## 3-level Shift Select, Endless Arcade launch, and music mute toggle.
 
 @onready var main_panel: PanelContainer = $SafeMargin/Scroll/Center/Panel
+@onready var title_label: Label = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/Title
 @onready var cozy_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/CozyButton
 @onready var detective_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/DetectiveButton
 @onready var rush_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/DiffRow/RushButton
@@ -18,9 +19,30 @@ extends Control
 @onready var help_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/HelpButton
 @onready var story_launch_check: CheckBox = $SafeMargin/Scroll/Center/Panel/VBox/StoryRow/StoryLaunchCheck
 @onready var sound_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/SoundButton
+@onready var exit_btn: Button = $SafeMargin/Scroll/Center/Panel/VBox/HeaderRow/ExitButton
 @onready var help_dialog: Control = $HelpDialog
 
 var _selected_diff: int = GameManager.Difficulty.DETECTIVE
+var _anim_time: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_anim_time += delta
+	UIStyler.apply_breathing(title_label, _anim_time, 0.016, 2.0, 0.0)
+	UIStyler.apply_breathing(story_btn, _anim_time, 0.030, 2.6, 0.4)
+	UIStyler.apply_breathing(help_btn, _anim_time, 0.036, 2.8, 1.2)
+	UIStyler.apply_breathing(lvl1_btn, _anim_time, 0.012, 2.2, 0.0)
+	UIStyler.apply_breathing(lvl2_btn, _anim_time, 0.012, 2.2, 0.9)
+	UIStyler.apply_breathing(lvl3_btn, _anim_time, 0.012, 2.2, 1.8)
+	UIStyler.apply_breathing(endless_btn, _anim_time, 0.020, 2.4, 2.4)
+
+	var diff_btns: Array[Button] = [cozy_btn, detective_btn, rush_btn]
+	for b in diff_btns:
+		if b:
+			if b.button_pressed:
+				UIStyler.apply_breathing(b, _anim_time, 0.028, 3.0, 0.5)
+			else:
+				b.scale = Vector2.ONE
 
 
 func _ready() -> void:
@@ -41,6 +63,8 @@ func _ready() -> void:
 	if help_btn:
 		help_btn.pressed.connect(_on_help_pressed)
 	sound_btn.pressed.connect(_on_sound_pressed)
+	if exit_btn:
+		exit_btn.pressed.connect(_on_exit_pressed)
 	if story_launch_check:
 		story_launch_check.button_pressed = GameManager.show_story_on_launch
 		story_launch_check.toggled.connect(func(pressed: bool) -> void:
@@ -66,6 +90,8 @@ func _apply_kid_friendly_theme() -> void:
 		UIStyler.style_button(story_btn, Color(0.86, 0.56, 0.16), Color(1.0, 0.92, 0.52), 12, 2)
 	if help_btn:
 		UIStyler.style_button(help_btn, Color(0.16, 0.58, 0.86), Color(1.0, 0.90, 0.42), 16, 2)
+	if exit_btn:
+		UIStyler.style_button(exit_btn, Color(0.82, 0.24, 0.32), Color(1.0, 0.82, 0.86), 14, 2)
 	if endless_map_opt:
 		UIStyler.style_button(endless_map_opt, Color(0.2, 0.32, 0.52), Color(0.72, 0.86, 1.0), 12, 2)
 
@@ -141,6 +167,10 @@ func _on_help_pressed() -> void:
 
 func _on_sound_pressed() -> void:
 	MusicPlayer.toggle_mute()
+
+
+func _on_exit_pressed() -> void:
+	get_tree().quit()
 
 
 func _on_mute_changed(muted: bool) -> void:

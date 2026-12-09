@@ -26,8 +26,8 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 0.0
-offset_top = -300.0
-offset_right = 340.0
+offset_top = -320.0
+offset_right = 360.0
 offset_bottom = 0.0
 grow_vertical = 0
 
@@ -37,18 +37,18 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = -196.0
-offset_right = 196.0
+offset_top = -212.0
+offset_right = 212.0
 offset_bottom = -36.0
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="StickKnob" type="Panel" parent="LeftZone/StickBase"]
 layout_mode = 0
-offset_left = 44.0
-offset_top = 44.0
-offset_right = 116.0
-offset_bottom = 116.0
+offset_left = 47.0
+offset_top = 47.0
+offset_right = 129.0
+offset_bottom = 129.0
 mouse_filter = 2
 
 [node name="MoveLabel" type="Label" parent="LeftZone/StickBase"]
@@ -58,16 +58,16 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -45.0
+offset_left = -52.0
 offset_top = 4.0
-offset_right = 45.0
-offset_bottom = 24.0
+offset_right = 52.0
+offset_bottom = 28.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.84, 0.94, 1, 0.9)
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 0.95)
 theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 13
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
 text = "MOVE"
 horizontal_alignment = 1
 
@@ -78,48 +78,48 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -264.0
-offset_top = -212.0
-offset_right = -24.0
+offset_left = -312.0
+offset_top = -246.0
+offset_right = -22.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 alignment = 2
 
 [node name="TopRow" type="HBoxContainer" parent="ActionCluster"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 alignment = 2
 
 [node name="ConeBtn" type="Button" parent="ActionCluster/TopRow"]
-custom_minimum_size = Vector2(112, 54)
+custom_minimum_size = Vector2(134, 66)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "CONE"
 
 [node name="ShakeBtn" type="Button" parent="ActionCluster/TopRow"]
-custom_minimum_size = Vector2(116, 54)
+custom_minimum_size = Vector2(140, 66)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "SHAKE"
 
 [node name="BottomRow" type="HBoxContainer" parent="ActionCluster"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 alignment = 2
 
 [node name="InspectBtn" type="Button" parent="ActionCluster/BottomRow"]
-custom_minimum_size = Vector2(112, 62)
+custom_minimum_size = Vector2(134, 74)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "INSPECT"
 
 [node name="FlagBtn" type="Button" parent="ActionCluster/BottomRow"]
-custom_minimum_size = Vector2(116, 62)
+custom_minimum_size = Vector2(140, 74)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 text = "FLAG"

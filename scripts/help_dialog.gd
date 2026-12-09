@@ -5,11 +5,19 @@ extends Control
 signal closed
 
 @onready var panel: PanelContainer = $SafeMargin/Center/Panel
+@onready var title_label: Label = $SafeMargin/Center/Panel/VBox/HeaderRow/Title
 @onready var scroll: ScrollContainer = $SafeMargin/Center/Panel/VBox/Scroll
 @onready var content_text: RichTextLabel = $SafeMargin/Center/Panel/VBox/Scroll/ContentText
 @onready var close_top_btn: Button = $SafeMargin/Center/Panel/VBox/HeaderRow/CloseTopBtn
 @onready var close_btn: Button = $SafeMargin/Center/Panel/VBox/FooterRow/CloseBtn
 @onready var touch_toggle: CheckBox = $SafeMargin/Center/Panel/VBox/FooterRow/TouchToggle
+
+var _anim_time: float = 0.0
+var _scroll_touch_idx: int = -1
+var _scroll_mouse_dragging: bool = false
+var _scroll_accum: float = 0.0
+var _scroll_velocity: float = 0.0
+var _last_touch_drag_ms: int = 0
 
 
 func _ready() -> void:
@@ -19,6 +27,8 @@ func _ready() -> void:
 
 	close_top_btn.pressed.connect(close_dialog)
 	close_btn.pressed.connect(close_dialog)
+	if scroll:
+		scroll.gui_input.connect(_on_scroll_gui_input)
 	if touch_toggle:
 		touch_toggle.button_pressed = GameManager.touch_controls_enabled
 		touch_toggle.toggled.connect(func(pressed: bool) -> void:
@@ -29,10 +39,27 @@ func _ready() -> void:
 	_adapt_panel_size()
 
 
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_anim_time += delta
+	UIStyler.apply_breathing(close_btn, _anim_time, 0.032, 2.8, 0.0)
+	UIStyler.apply_breathing(title_label, _anim_time, 0.014, 2.0, 1.0)
+
+	if scroll and _scroll_touch_idx == -1 and not _scroll_mouse_dragging and absf(_scroll_velocity) > 5.0:
+		_scroll_accum += _scroll_velocity * delta
+		_apply_scroll_accum()
+		_scroll_velocity = move_toward(_scroll_velocity, 0.0, 2400.0 * delta)
+
+
 func open_dialog() -> void:
 	if touch_toggle:
 		touch_toggle.button_pressed = GameManager.touch_controls_enabled
 	_adapt_panel_size()
+	_scroll_touch_idx = -1
+	_scroll_mouse_dragging = false
+	_scroll_velocity = 0.0
+	_scroll_accum = 0.0
 	if scroll:
 		scroll.scroll_vertical = 0
 	visible = true
@@ -41,8 +68,79 @@ func open_dialog() -> void:
 func close_dialog() -> void:
 	if not visible:
 		return
+	_scroll_touch_idx = -1
+	_scroll_mouse_dragging = false
+	_scroll_velocity = 0.0
 	visible = false
 	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or not scroll:
+		return
+	if event is InputEventScreenTouch:
+		_last_touch_drag_ms = Time.get_ticks_msec()
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			if _scroll_touch_idx == -1 and _hit_scroll(st.position):
+				_scroll_touch_idx = st.index
+				_scroll_velocity = 0.0
+				_scroll_accum = float(scroll.scroll_vertical)
+		elif st.index == _scroll_touch_idx:
+			_scroll_touch_idx = -1
+	elif event is InputEventScreenDrag:
+		_last_touch_drag_ms = Time.get_ticks_msec()
+		var sd := event as InputEventScreenDrag
+		if sd.index == _scroll_touch_idx:
+			_scroll_accum -= sd.relative.y
+			_apply_scroll_accum()
+			var dt := maxf(get_process_delta_time(), 0.008)
+			_scroll_velocity = clampf(-sd.relative.y / dt, -2200.0, 2200.0)
+
+
+func _on_scroll_gui_input(event: InputEvent) -> void:
+	if Time.get_ticks_msec() - _last_touch_drag_ms < 250:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_scroll_mouse_dragging = true
+				_scroll_velocity = 0.0
+				_scroll_accum = float(scroll.scroll_vertical)
+			else:
+				_scroll_mouse_dragging = false
+	elif event is InputEventMouseMotion and _scroll_mouse_dragging:
+		var mm := event as InputEventMouseMotion
+		_scroll_accum -= mm.relative.y
+		_apply_scroll_accum()
+
+
+func _apply_scroll_accum() -> void:
+	if not scroll:
+		return
+	var v_bar := scroll.get_v_scroll_bar()
+	var max_v := float(v_bar.max_value - v_bar.page) if v_bar else 2000.0
+	_scroll_accum = clampf(_scroll_accum, 0.0, maxf(0.0, max_v))
+	scroll.scroll_vertical = int(round(_scroll_accum))
+
+
+func _hit_scroll(raw_pos: Vector2) -> bool:
+	var rect := scroll.get_global_rect()
+	if rect.has_point(raw_pos):
+		return true
+	var vp := get_viewport()
+	if vp:
+		var inv := vp.get_screen_transform().affine_inverse() * raw_pos
+		if rect.has_point(inv):
+			return true
+		var win_sz := Vector2(DisplayServer.window_get_size())
+		var vp_sz := vp.get_visible_rect().size
+		if win_sz.x > 1.0 and win_sz.y > 1.0:
+			var scaled := Vector2(raw_pos.x * (vp_sz.x / win_sz.x), raw_pos.y * (vp_sz.y / win_sz.y))
+			if rect.has_point(scaled):
+				return true
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:

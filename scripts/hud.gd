@@ -30,6 +30,7 @@ extends CanvasLayer
 @onready var help_dialog: Control = $HelpDialog
 
 var _toast_timer: float = 0.0
+var _anim_time: float = 0.0
 var _player: Node = null
 var _pip_ok_style: StyleBoxFlat
 var _pip_used_style: StyleBoxFlat
@@ -156,6 +157,7 @@ func set_player(player: Node) -> void:
 
 
 func _process(delta: float) -> void:
+	_anim_time += delta
 	_update_round_header()
 	_update_shake_ui()
 	var cone_deployed := _update_cone_ui()
@@ -164,6 +166,17 @@ func _process(delta: float) -> void:
 		if _player.has_method("get_current_prompt"):
 			p_prompt = str(_player.call("get_current_prompt"))
 		touch_controls.call("update_action_states", p_prompt, GameManager.shake_charges, GameManager.can_shake_box(), cone_deployed)
+
+	UIStyler.apply_breathing(help_btn, _anim_time, 0.036, 2.8, 0.0)
+	if toast_panel and toast_panel.visible:
+		UIStyler.apply_breathing(toast_panel, _anim_time, 0.022, 3.2, 0.5)
+	if result_panel and result_panel.visible:
+		UIStyler.apply_breathing(next_level_button, _anim_time, 0.028, 2.8, 0.0)
+		UIStyler.apply_breathing(restart_button, _anim_time, 0.022, 2.6, 0.9)
+	if reticle_dot and not prompt_label.text.is_empty():
+		UIStyler.apply_breathing(reticle_dot, _anim_time, 0.16, 4.2, 0.0)
+	elif reticle_dot:
+		reticle_dot.scale = Vector2.ONE
 
 	if _toast_timer > 0.0:
 		_toast_timer = maxf(0.0, _toast_timer - delta)
