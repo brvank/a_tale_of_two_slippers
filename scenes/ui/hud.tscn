@@ -8,6 +8,9 @@
 process_mode = 3
 script = ExtResource("1_hud")
 
+[node name="TouchControls" parent="." instance=ExtResource("2_touch")]
+visible = false
+
 [node name="MarginContainer" type="MarginContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -122,9 +125,6 @@ layout_mode = 2
 mouse_filter = 2
 value = 100.0
 show_percentage = false
-
-[node name="TouchControls" parent="." instance=ExtResource("2_touch")]
-visible = false
 
 [node name="CenterReticle" type="Control" parent="."]
 layout_mode = 3

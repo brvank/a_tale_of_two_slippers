@@ -12,36 +12,43 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_touch")
 
+[node name="LookPad" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="LeftZone" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -270.0
-offset_right = 310.0
-offset_bottom = -12.0
+offset_left = 0.0
+offset_top = -300.0
+offset_right = 340.0
+offset_bottom = 0.0
 grow_vertical = 0
-mouse_filter = 2
 
 [node name="StickBase" type="Panel" parent="LeftZone"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -180.0
-offset_right = 180.0
-offset_bottom = -24.0
+offset_left = 36.0
+offset_top = -196.0
+offset_right = 196.0
+offset_bottom = -36.0
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="StickKnob" type="Panel" parent="LeftZone/StickBase"]
 layout_mode = 0
-offset_left = 45.0
-offset_top = 45.0
-offset_right = 111.0
-offset_bottom = 111.0
+offset_left = 44.0
+offset_top = 44.0
+offset_right = 116.0
+offset_bottom = 116.0
 mouse_filter = 2
 
 [node name="MoveLabel" type="Label" parent="LeftZone/StickBase"]
